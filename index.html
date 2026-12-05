@@ -164,6 +164,8 @@ textarea{width:100%;min-height:8em;font:400 .85rem var(--mono);background:var(--
 .steps ol{margin:0;padding-left:1.4em;display:grid;gap:8px;font:600 1.02rem/1.45 var(--body)}
 td.wrap{white-space:normal;min-width:16em}
 #home{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.cmpbox{display:inline-block;color:var(--accent);margin:0 .3em}
+.lvl{margin:0;color:var(--accent-2);font-weight:800}
 </style>
 
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -195,12 +197,13 @@ td.wrap{white-space:normal;min-width:16em}
 "use strict";
 /* Math Climb — 35-question quiz modeled on Saxon Math 4 Cumulative Test 9A.
    Hints and explanations only; the answer is never shown to the child. */
-const KEY='mathclimb.quiz.v1', N=35;
+const KEY='mathclimb.quiz.v1', N=50, MAXL=5;
 const $=id=>document.getElementById(id);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
 const money=c=>'$'+(c/100).toFixed(2);
 const dec2=h=>(h/100).toFixed(2);
 const pad=n=>String(n).padStart(2,'0');
@@ -270,10 +273,15 @@ function circlesSVG(c,d,shaded,tap){
   return `<div class="fig scroll">${s}</svg></div>`;
 }
 
+function ldiv(d,t){return `<div class="prob"><div class="ld"><span class="qrow">&nbsp;</span><span class="dv">${d}</span><span class="dd">${t}</span></div></div>`}
+function barsSVG(fr){const W=320,h=34,g=16;let s=`<svg viewBox="0 0 ${W+60} ${fr.length*(h+g)}" style="max-width:420px" role="img" aria-label="Fraction bars">`;
+  fr.forEach(([n,d],k)=>{const y=k*(h+g)+4,w=W/d;s+=`<text x="0" y="${y+h/2+6}" font-size="17" font-weight="800" fill="var(--ink)">${n}/${d}</text>`;for(let i=0;i<d;i++)s+=`<rect x="${52+i*w}" y="${y}" width="${w}" height="${h}" fill="${i<n?'var(--accent)':'var(--paper)'}" stroke="var(--ink)" stroke-width="2"/>`});
+  return `<div class="fig">${s}</svg></div>`}
+
 /* ---------- The 20 question types (Cumulative Test 9A order) ---------- */
 const T={
 addend:{name:'Some-and-some-more stories',lesson:'11',
-  gen(){const a=R(101,449),t=R(a+150,900);if(t===2*a)return T.addend.gen();return{kind:'num',a:t-a,p:{a,t,c:R(0,3)}}},
+  gen(L){const S=L<=2?1:L<=4?10:100;const a=R(101,449)*S+R(0,S-1),t=R(a+150*S,900*S);if(t===2*a)return T.addend.gen(L);return{kind:'num',a:t-a,p:{a,t,c:R(0,3)}}},
   html(o){const{a,t,c}=o.p,A=words(a),B=words(t);return word([
     `${cap(A)} tourists arrived on the first boat. Altogether ${B} tourists arrived on two boats. How many tourists arrived on the second boat?`,
     `${cap(A)} students rode the first bus to the zoo. Altogether ${B} students rode two buses. How many students rode the second bus?`,
@@ -283,20 +291,20 @@ addend:{name:'Some-and-some-more stories',lesson:'11',
   steps(o){const{a,t}=o.p;return[`Change the words to digits: <b>${a}</b> and <b>${t}</b>.`,`Write the formula: ${a} + <i>n</i> = ${t}`,`To find the missing addend, subtract: ${t} − ${a}. Line up the places and borrow when the top digit is smaller.`,`Check: your answer + ${a} should make ${t}.`]},
   pat(o,p){return p===o.p.a+o.p.t?'Added instead of subtracting':null}},
 change:{name:'Making change',lesson:'41',
-  gen(){const P=pick([5,8,10,20]),C=R(101,P*100-60);if(2*C===P*100)return T.change.gen();return{kind:'money',a:P*100-C,p:{P:P*100,C,n:pick(['Pierre','Ana','Leo','Zara','Omar']),it:pick(['an item','a book','a toy','a snack box','a puzzle'])}}},
+  gen(L){const P=pick(L<=1?[5,10]:L<=3?[5,8,10,20]:[20,50,100]),C=R(101,P*100-60);if(2*C===P*100)return T.change.gen(L);return{kind:'money',a:P*100-C,p:{P:P*100,C,n:pick(['Pierre','Ana','Leo','Zara','Omar']),it:pick(['an item','a book','a toy','a snack box','a puzzle'])}}},
   html(o){const{P,C,n,it}=o.p;return word(`${n} paid ${money(P)} for ${it} that cost ${money(C)}. How much money should ${n} get back?`)},
   hint:()=>`Money paid − cost = change back. Write it as a subtraction problem, line up the decimal points and borrow across the zeros.`,
   steps(o){const{P,C}=o.p;return[`Write: ${money(P)} − ${money(C)}`,`Stack them so the decimal points line up.`,`The top number has zeros, so borrow across the zeros, just like whole numbers.`,`Write the $ and the decimal point in your answer. Check: your change + ${money(C)} should make ${money(P)}.`]},
   pat(o,p){const{P,C}=o.p;if(p===P+C)return'Added instead of subtracting';if(p===noBorrow(P,C))return'Forgot to borrow';return null}},
 round:{name:'Rounding',lesson:'42',
-  gen(){const h=Math.random()<.75;let n;do{n=R(101,989)}while(n%(h?100:10)===0);const u=h?100:10,lo=n-n%u;return{kind:'num',a:(n%u)>=u/2?lo+u:lo,p:{n,u}}},
+  gen(L){const h=L>=2&&Math.random()<.75;let n;do{n=L>=4?R(1001,9989):R(101,989)}while(n%(h?100:10)===0);const u=h?100:10,lo=n-n%u;return{kind:'num',a:(n%u)>=u/2?lo+u:lo,p:{n,u}}},
   html(o){return eq(`Round ${o.p.n} to the nearest ${o.p.u===100?'hundred':'ten'}.`).replace('eq big','eq')},
   hint(o){return o.p.u===100?`Which two hundreds is it between? Look at the <b>tens</b> digit: 5 or more → round up. 4 or less → round down.`:`Which two tens is it between? Look at the <b>ones</b> digit: 5 or more → round up. 4 or less → round down.`},
   steps(o){const{n,u}=o.p,d=u===100?Math.floor(n/10)%10:n%10,nm=u===100?'hundred':'ten';return[`Find the ${nm}s just below and just above ${n}. Picture them on a number line.`,`Look at the ${u===100?'tens':'ones'} digit of ${n}: it is <b>${d}</b>.`,`Is ${d} 5 or more? If yes, go up to the next ${nm}. If not, go down to the lower ${nm}.`]},
   pat(o,p){const{n,u}=o.p,lo=n-n%u;if(u===100){const t=n%10>=5?n-n%10+10:n-n%10;if(p===t)return'Rounded to the nearest ten instead';}
     if(p===lo||p===lo+u)return'Rounded the wrong way';return null}},
 shade:{name:'Showing mixed numbers with circles',lesson:'35',
-  gen(){const d=pick([2,3,4,4,6]),w=R(1,3),n=R(1,d-1),draw=Math.random()<.5;return draw?{kind:'shade',a:w*d+n,p:{w,n,d,draw}}:{kind:'mixed',a:[w*d+n,d],p:{w,n,d,draw}}},
+  gen(L){const d=pick(L<=1?[2,4]:L<=3?[2,3,4,4,6]:[3,4,6,8]),w=R(1,3),n=R(1,d-1),draw=Math.random()<.5;return draw?{kind:'shade',a:w*d+n,p:{w,n,d,draw}}:{kind:'mixed',a:[w*d+n,d],p:{w,n,d,draw}}},
   html(o,st){const{w,n,d,draw}=o.p,c=w+1;if(draw){const sh=st||Array(c*d).fill(0);return `<p class="ask">Shade the circles to show the mixed number <span class="mx">${mixHTML(w,n,d)}</span>. Tap the parts to shade them.</p>`+circlesSVG(c,d,sh,true)}
     const sh=[];for(let i=0;i<c*d;i++)sh.push(i<w*d+n?1:0);return `<p class="ask">What mixed number is shown by the shaded circles?</p>`+circlesSVG(c,d,sh,false)},
   hint(o){return o.p.draw?`Each circle is <b>one whole</b>. The whole number tells how many circles to shade all the way. The bottom number of the fraction tells how many equal parts are in a circle; the top number tells how many of those parts to shade in the next circle.`:`Count the circles that are <b>completely</b> shaded — that is the whole number. In the last circle: how many equal parts (bottom number) and how many are shaded (top number)?`},
@@ -304,7 +312,7 @@ shade:{name:'Showing mixed numbers with circles',lesson:'35',
   pat(o,p){const{w,n,d,draw}=o.p;if(draw){if(p===n)return'Shaded only the fraction part';if(p===w*d)return'Shaded only the whole circles';if(p===w+n)return'Shaded one part per whole';if(p===(w+1)*d)return'Shaded every part';return'Shaded the wrong number of parts'}
     if(p.w===w&&p.n===d-n&&p.d===d)return'Counted the white parts instead of the shaded';if(p.w!==w&&p.n===n)return'Miscounted the whole circles';if(p.d!==d)return'Wrong bottom number (parts in a circle)';return null}},
 words:{name:'Decimals in words',lesson:'Inv. 4',
-  gen(){const k=Math.random()<.5?1:2,W=R(2,25),f=k===1?R(1,9):R(1,99),pl=k===1?'tenth':'hundredth',val=W+f/(k===1?10:100);
+  gen(L){const k=L<=1||Math.random()<.5?1:2,W=R(2,L<=2?25:99),f=k===1?R(1,9):R(1,99),pl=k===1?'tenth':'hundredth',val=W+f/(k===1?10:100);
     if(Math.random()<.6){const s=x=>x===1?'':'s';const ok=`${words(W)} and ${words(f)} ${pl}${s(f)}`,opts=shuffle([{t:ok,g:'ok'},{t:`${words(W)} and ${words(f)} ${k===1?'hundredth':'tenth'}${s(f)}`,g:'Mixed up tenths and hundredths'},{t:`${words(f)} and ${words(W)} ${pl}s`,g:'Switched the whole number and the decimal part'},{t:`${words(W)} and ${words(f)}`,g:'Forgot to name the place (tenths or hundredths)'}]);
       return{kind:'choice',a:opts.findIndex(x=>x.g==='ok'),p:{W,f,k,pl,val,fw:1,opts}}}
     return{kind:'num',a:val,p:{W,f,k,pl,val,fw:0}}},
@@ -313,7 +321,7 @@ words:{name:'Decimals in words',lesson:'Inv. 4',
   steps(o){const{k,f,pl,fw}=o.p;return fw?[`Say the whole-number part (before the point) in words.`,`The decimal point is read as <b>"and"</b>.`,`There ${k===1?'is 1 digit':'are 2 digits'} after the point, so the last place is the <b>${pl}s</b> place. Read that number, then say "${pl}s".`]:[`Write the whole number (the part before "and") in digits.`,`Write a decimal point for "and".`,`${pl}s means ${k} digit${k>1?'s':''} after the point${k===2&&f<10?'. You need a 0 as a placeholder first':''}.`]},
   pat(o,p){if(o.kind==='choice')return o.p.opts[p].g;const{W,f,k}=o.p;if(k===2&&Math.abs(p-(W+f/10))<1e-9)return'Put the digits in the wrong place';if(k===1&&Math.abs(p-(W+f/100))<1e-9)return'Put the digits in the wrong place';return null}},
 clock:{name:'Elapsed time on a clock',lesson:'27',
-  gen(){const h=R(1,12),m=R(0,11)*5,dir=Math.random()<.6?-1:1,dh=R(0,3),dm=R(3,11)*5;let t=((h%12)*60+m+dir*(dh*60+dm))%720;if(t<0)t+=720;const rh=Math.floor(t/60)||12;
+  gen(L){const h=R(1,12),m=L<=1?R(0,3)*15:R(0,11)*5,dir=Math.random()<.6?-1:1,dh=L<=1?R(0,1):R(0,3),dm=L<=1?pick([15,30,45]):R(3,11)*5;let t=((h%12)*60+m+dir*(dh*60+dm))%720;if(t<0)t+=720;const rh=Math.floor(t/60)||12;
     let f=((h%12)*60+m-dir*(dh*60+dm))%720;if(f<0)f+=720;
     return{kind:'time',a:{h:rh,m:t%60},p:{h,m,dir,dh,dm,part:h>=6&&h<=11?'morning':'afternoon',wr:{h:Math.floor(f/60)||12,m:f%60}}}},
   html(o){const{h,m,dir,dh,dm,part}=o.p,dur=(dh?`${dh} hour${dh>1?'s':''} `:'')+`${dm} minutes`;return `<p class="ask">It is ${part}. What time ${dir<0?'was it':'will it be'} ${dur} ${dir<0?'ago':'from now'} according to this clock?</p>`+clockSVG(h,m)},
@@ -323,19 +331,19 @@ clock:{name:'Elapsed time on a clock',lesson:'27',
     s.push(`Now count ${bk} ${dm} minutes from there, by 5s. ${dir<0?'If you go back past :00, move into the hour before (an hour has 60 minutes).':'If you pass :60, move to the next hour and start again at :00.'}`);return s},
   pat(o,p){const{h,m,wr}=o.p;if(p.h===wr.h&&p.m===wr.m)return'Counted the wrong direction';if(p.h===h&&p.m===m)return'Gave the time on the clock';if(p.m===o.a.m)return'Hour slip';if(p.h===o.a.h)return'Minutes slip';return'Elapsed-time slip'}},
 ruler:{name:'Measuring to the nearest ¼ inch',lesson:'39, 45',
-  gen(){let q;do{q=R(3,15)}while(q%4===0);return{kind:'mixed',a:[q,4],p:{q}}},
+  gen(L){let q;do{q=R(3,15)}while(q%4===0||(L<=1&&q%2));return{kind:'mixed',a:[q,4],p:{q}}},
   html(o){return `<p class="ask">To the nearest quarter inch, how long is segment <i>AB</i>?</p>`+rulerSVG(o.p.q)},
   hint:()=>`Each inch is split into <b>4 equal spaces</b>. Each space is ¼ inch. Count the whole inches from the left end first, then count the small <b>spaces</b> past the last whole inch.`,
   steps(o){const w=Math.floor(o.p.q/4);return[`Segment AB starts at the left end of the ruler (zero).`,w?`Point B is past the ${w}-inch mark, so start with ${w} whole inch${w>1?'es':''}.`:`Point B is before the 1-inch mark, so there are no whole inches.`,`Count the small spaces from ${w?'the '+w+'-inch mark':'zero'} to B. Each space is ¼. (2 spaces = 2/4, which is the same as 1/2.)`,`Write a mixed number: whole inches, then the fraction.`]},
   pat(o,p){const v=p.v[0]/p.v[1],q=o.p.q/4;if(Math.abs(Math.abs(v-q)-.25)<1e-9)return'Off by one quarter (counted marks instead of spaces)';if(Math.abs(Math.abs(v-q)-1)<1e-9)return'Read the wrong whole inch';if(p.d===8||p.d===16)return'Measured to eighths, not quarters';return'Ruler reading slip'}},
 numline:{name:'Mixed numbers on a number line',lesson:'37',
-  gen(){const d=pick([4,5,6,8,10]),k=R(1,d-1),w=R(1,9);return{kind:'mixed',a:[w*d+k,d],p:{w,d,k}}},
+  gen(L){const d=pick(L<=1?[4,5]:[4,5,6,8,10]),k=R(1,d-1),w=R(1,9);return{kind:'mixed',a:[w*d+k,d],p:{w,d,k}}},
   html(o){const{w,d,k}=o.p;return `<p class="ask">To what mixed number is the arrow pointing?</p>`+numlineSVG(w,d,k)},
   hint:o=>`Count the <b>spaces</b> (not the marks) between ${o.p.w} and ${o.p.w+1}. That is the bottom number. Then count the spaces from ${o.p.w} to the arrow. That is the top number.`,
   steps(o){const{w}=o.p;return[`The arrow is between ${w} and ${w+1}, so the whole number is ${w}.`,`Count the spaces from ${w} to ${w+1}. That's the bottom number.`,`Count the spaces from ${w} to the arrow. That's the top number.`,`Write: whole number, space, top/bottom.`]},
   pat(o,p){const{w,d,k}=o.p;if(p.d===d+1||p.d===d-1)return'Counted marks instead of spaces';if(p.d===d&&p.n===d-k)return'Counted from the wrong whole number';if(p.w!==w)return'Wrong whole number';return'Number line slip'}},
 diff:{name:'Larger-smaller-difference stories',lesson:'31',
-  gen(){const b=R(520,999),s=R(120,b-150);if(b===2*s)return T.diff.gen();return{kind:'num',a:b-s,p:{b,s,c:R(0,2)}}},
+  gen(L){const S=L<=2?1:L<=4?10:100;const b=R(520,999)*S+R(0,S-1),s=R(120*S,b-150*S);if(b===2*s)return T.diff.gen(L);return{kind:'num',a:b-s,p:{b,s,c:R(0,2)}}},
   html(o){const{b,s,c}=o.p,B=words(b),S=words(s);return word([
     `There were ${S} cars on the highway. There were ${B} cars on the parkway. How many more cars were on the parkway?`,
     `Lily read ${S} pages this month. Sam read ${B} pages. How many fewer pages did Lily read than Sam?`,
@@ -344,74 +352,168 @@ diff:{name:'Larger-smaller-difference stories',lesson:'31',
   steps(o){const{b,s}=o.p;return[`Change the words to digits: ${b} and ${s}.`,`The larger number is ${b}. The smaller number is ${s}.`,`Write the formula: ${b} − ${s} = <i>d</i>. Subtract, borrowing when the top digit is smaller.`,`Check: your answer + ${s} should make ${b}.`]},
   pat(o,p){const{b,s}=o.p;if(p===b+s)return'Added instead of subtracting';if(p===noBorrow(b,s))return'Forgot to borrow';return null}},
 mntop:{name:'Missing number: top of a subtraction',lesson:'24',
-  gen(){const b=R(150,499),c=R(150,499);return{kind:'num',a:b+c,p:{b,c}}},
+  gen(L){const S=L<=3?1:10;const b=R(150,499)*S+R(0,S-1),c=R(150,499)*S+R(0,S-1);return{kind:'num',a:b+c,p:{b,c}}},
   html(o){return `<p class="ask">Find the missing number.</p>`+vert(['<i>n</i>',`−&nbsp;${o.p.b}`],o.p.c)},
   hint:()=>`The <b>top</b> number is missing. In subtraction the top number is the largest. It is the other two numbers added together.`,
   steps(o){const{b,c}=o.p;return[`Read it as: <i>n</i> − ${b} = ${c}.`,`To find the top number, add: ${b} + ${c}.`,`Check: your number − ${b} should be ${c}.`]},
   pat(o,p){const{b,c}=o.p;if(p===Math.abs(b-c))return'Subtracted instead of adding';return null}},
 mnmid:{name:'Missing number taken away',lesson:'16',
-  gen(){const a=R(450,999),c=R(120,a-150);if(a===2*c)return T.mnmid.gen();return{kind:'num',a:a-c,p:{a,c}}},
+  gen(L){const S=L<=3?1:10;const a=R(450,999)*S+R(0,S-1),c=R(120*S,a-150*S);if(a===2*c)return T.mnmid.gen(L);return{kind:'num',a:a-c,p:{a,c}}},
   html(o){return `<p class="ask">Find the missing number.</p>`+vert([String(o.p.a),'−&nbsp;&nbsp;&nbsp;<i>s</i>'],o.p.c)},
   hint:()=>`The number taken away is missing. To find it, subtract the bottom answer from the top number.`,
   steps(o){const{a,c}=o.p;return[`Read it as: ${a} − <i>s</i> = ${c}.`,`To find <i>s</i>, subtract: ${a} − ${c}.`,`Check: ${a} − your number should be ${c}.`]},
   pat(o,p){const{a,c}=o.p;if(p===a+c)return'Added instead of subtracting';if(p===noBorrow(a,c))return'Forgot to borrow';return null}},
 mf:{name:'Missing factor',lesson:'41',
-  gen(){const k=R(2,9),r=R(2,12);return{kind:'num',a:r,p:{k,r,L:pick(['r','n','m','w','y']),P:k*r}}},
+  gen(L){const k=L<=1?R(2,5):R(2,9),r=L<=1?R(2,10):R(2,12);return{kind:'num',a:r,p:{k,r,L:pick(['r','n','m','w','y']),P:k*r}}},
   html(o){const{k,L,P}=o.p;return `<p class="ask">Find the missing number.</p>`+eq(`${k}<i>${L}</i> = ${P}`)},
   hint:o=>`${o.p.k}<i>${o.p.L}</i> means ${o.p.k} × <i>${o.p.L}</i>. Ask yourself: what number times ${o.p.k} makes ${o.p.P}?`,
   steps(o){const{k,P}=o.p;return[`${k}<i>${o.p.L}</i> = ${P} means ${k} × ? = ${P}.`,`Count by ${k}s until you reach ${P}. Count how many ${k}s you said.`,`Or divide: ${P} ÷ ${k}. Check by multiplying.`]},
   pat(o,p){const{k,P}=o.p;if(p===P-k)return'Subtracted instead of dividing';if(p===P*k)return'Multiplied instead of dividing';return'Multiplication fact slip'}},
 msub:{name:'Subtracting money',lesson:'41',
-  gen(){let A,B;do{A=R(300,999);B=R(120,A-60)}while(A%10>=B%10);if(Math.random()<.5)A=A-(Math.floor(A/10)%10)*10;if(A%10>=B%10||B>=A||A===2*B)return T.msub.gen();return{kind:'money',a:A-B,p:{A,B}}},
+  gen(L){const S=L>=4?10:1;let A,B;do{A=R(300,999)*S+R(0,S-1);B=R(120,A-60)}while(A%10>=B%10);if(L>=2&&Math.random()<.5)A=A-(Math.floor(A/10)%10)*10;if(A%10>=B%10||B>=A||A===2*B)return T.msub.gen(L);return{kind:'money',a:A-B,p:{A,B}}},
   html(o){return vert([money(o.p.A),`−&nbsp;${money(o.p.B)}`])},
   hint:()=>`Line up the decimal points. Start with the pennies. When the top digit is smaller, borrow from the next place — if that place is 0, borrow across it.`,
   steps(o){const{A,B}=o.p;return[`Pennies first: ${A%10} − ${B%10}. The top is smaller, so you must borrow.`,Math.floor(A/10)%10===0?`The dimes place on top is 0, so borrow from the dollars first, then from the dimes.`:`Borrow 1 dime, so the pennies become ${A%10+10}.`,`Subtract the dimes, then the dollars.`,`Write the decimal point and the $ in your answer. Check: add your answer + ${money(B)}.`]},
   pat(o,p){const{A,B}=o.p;if(p===noBorrow(A,B))return'Forgot to borrow';if(p===A+B)return'Added instead of subtracting';return null}},
 m10:{name:'Multiplying by tens',lesson:'42',
-  gen(){const z=Math.random()<.7?1:2,g=R(2,9),b=R(2,9);return{kind:'num',a:g*10**z*b,p:{g,z,b,A:g*10**z}}},
+  gen(L){const z=L<=1?1:L<=2?(Math.random()<.7?1:2):R(1,3),g=L<=1?R(2,5):R(2,9),b=L<=1?R(2,5):R(2,9);return{kind:'num',a:g*10**z*b,p:{g,z,b,A:g*10**z}}},
   html(o){return vert([String(o.p.A),`×&nbsp;&nbsp;&nbsp;${o.p.b}`])},
   hint:o=>`${o.p.A} is ${o.p.g} with ${o.p.z===1?'one zero':'two zeros'} on the end. Multiply ${o.p.g} × ${o.p.b}, then write the zero${o.p.z>1?'s':''}.`,
   steps(o){const{g,z,b}=o.p;return[`Write ${z===1?'a 0':'two 0s'} in the answer first, starting in the ones place.`,`Multiply ${g} × ${b}.`,`Write that product in front of the zero${z>1?'s':''}.`]},
   pat(o,p){const{g,b,A}=o.p;if(p===g*b)return'Forgot the zero';if(p===A+b)return'Added instead of multiplying';if(p===o.a*10||p===o.a/10)return'Wrong number of zeros';return'Multiplication fact slip'}},
 m21:{name:'Multiplying 2-digit × 1-digit',lesson:'44',
-  gen(){const a=R(13,98),b=R(3,9);return{kind:'num',a:a*b,p:{a,b}}},
+  gen(L){const a=R(13,98),b=L<=1?R(2,5):R(3,9);return{kind:'num',a:a*b,p:{a,b}}},
   html(o){return vert([String(o.p.a),`×&nbsp;&nbsp;${o.p.b}`])},
   hint:()=>`Multiply the <b>ones</b> first. Write the ones digit and carry the tens digit. Then multiply the <b>tens</b> and add the carried number.`,
   steps(o){const{a,b}=o.p,on=a%10,tn=Math.floor(a/10),pr=on*b;return[`Ones: ${on} × ${b} = ${pr}. Write ${pr%10} in the ones place${pr>=10?` and carry the ${Math.floor(pr/10)}`:''}.`,`Tens: ${tn} × ${b}${pr>=10?`, then add the carried ${Math.floor(pr/10)}`:''}.`,`Write that number in front of the ${pr%10}.`]},
   pat(o,p){const{a,b}=o.p,on=a%10,tn=Math.floor(a/10);if(p===tn*b*10+(on*b)%10&&on*b>=10)return'Forgot to add the carried number';if(p===a+b)return'Added instead of multiplying';if(p===Number(String(tn*b)+String(on*b)))return'Wrote both products side by side (no carrying)';return'Multiplication fact slip'}},
 pa:{name:'Parentheses first (+)',lesson:'45',
-  gen(){const a=R(12,89),b=R(2,9),c=R(2,9);return{kind:'num',a:a+b*c,p:{a,b,c}}},
+  gen(L){const a=R(12,89),b=R(2,9),c=R(2,9);return{kind:'num',a:a+b*c,p:{a,b,c}}},
   html(o){const{a,b,c}=o.p;return eq(`${a} + (${b} × ${c})`)},
   hint:()=>`Always do the work <b>inside the parentheses first</b>. Then finish the problem.`,
   steps(o){const{a,b,c}=o.p;return[`Inside the parentheses: ${b} × ${c}. Work that out first.`,`Now add: ${a} + your answer from step 1.`]},
   pat(o,p){const{a,b,c}=o.p;if(p===(a+b)*c)return'Skipped the parentheses (worked left to right)';if(p===a+b+c)return'Added instead of multiplying';return null}},
 pm:{name:'Parentheses first (×)',lesson:'45',
-  gen(){const a=R(2,9),b=R(1,8),c=R(2,12-b);return{kind:'num',a:a*(b+c),p:{a,b,c}}},
+  gen(L){const a=R(2,9),b=R(1,8),c=R(2,12-b);return{kind:'num',a:a*(b+c),p:{a,b,c}}},
   html(o){const{a,b,c}=o.p;return eq(`${a} × (${b} + ${c})`)},
   hint:()=>`Always do the work <b>inside the parentheses first</b>. Then finish the problem.`,
   steps(o){const{a,b,c}=o.p;return[`Inside the parentheses: ${b} + ${c}. Work that out first.`,`Now multiply: ${a} × your answer from step 1.`]},
   pat(o,p){const{a,b,c}=o.p;if(p===a*b+c)return'Skipped the parentheses (worked left to right)';if(p===a+b+c)return'Added instead of multiplying';return'Multiplication fact slip'}},
 addm:{name:'Adding money (¢ and $)',lesson:'43',
-  gen(){const D=R(101,999),C=R(11,99),W=R(1,9);return{kind:'money',a:D+C+W*100,p:{D,C,W}}},
+  gen(L){const D=L>=4?R(1001,4999):R(101,999),C=R(11,99),W=R(1,9);return{kind:'money',a:D+C+W*100,p:{D,C,W}}},
   html(o){const{D,C,W}=o.p;return eq(`${money(D)} + ${C}¢ + $${W}`)},
   hint:()=>`Write every amount the same way first — with a $ and a decimal point. Cents go after the decimal point. Then line up the decimal points and add.`,
   steps(o){const{C,W}=o.p;return[`${C}¢ is written $0.${pad(C)}.`,`$${W} is written $${W}.00.`,`Stack all three with the decimal points lined up and add. Write the $ and the decimal point in the answer.`]},
   pat(o,p){const{D,C,W}=o.p;if(p===D+C*100+W*100)return'Treated cents (¢) as dollars';if(p===D+C+W)return'Treated $ as cents';if(p===D+C)return'Left out one of the amounts';return null}},
 decs:{name:'Subtracting decimals',lesson:'43',
-  gen(){const a=R(30,99);let b=Math.random()<.5?R(1,Math.floor(a/10)-1)*10:R(10,a-5);if(b<=0)b=10;if(b>=a||a===2*b)return T.decs.gen();return{kind:'num',a:(a-b)/100,p:{a,b}}},
+  gen(L){const a=R(30,99);let b=L<=1||Math.random()<.5?R(1,Math.floor(a/10)-1)*10:R(10,a-5);if(b<=0)b=10;if(b>=a||a===2*b)return T.decs.gen(L);return{kind:'num',a:(a-b)/100,p:{a,b}}},
   html(o){return eq(`${dec2(o.p.a)} − ${dec2(o.p.b)}`)},
   hint:()=>`Line up the decimal points. Subtract just like whole numbers, then bring the decimal point straight down.`,
   steps(){return[`Stack the numbers so the decimal points line up.`,`Subtract the hundredths, then the tenths. Borrow if you need to.`,`Write the decimal point in the answer right under the others, with a 0 in front.`]},
   pat(o,p){const{a,b}=o.p;if(p===a-b)return'Left out the decimal point';if(Math.abs(p-(a+b)/100)<1e-9)return'Added instead of subtracting';return null}},
 sqrt:{name:'Square roots',lesson:'Inv. 3',
-  gen(){const x=R(2,10);let y=R(1,9);while(y===x)y=R(1,9);return{kind:'num',a:x+y,p:{X:x*x,Y:y*y}}},
+  gen(L){const x=L<=1?R(2,5):R(2,10);let y=L<=1?R(1,5):R(1,9);while(y===x)y=R(1,L<=1?5:9);return{kind:'num',a:x+y,p:{X:x*x,Y:y*y}}},
   html(o){return eq(`<span class="rt">√<span>${o.p.X}</span></span> + <span class="rt">√<span>${o.p.Y}</span></span>`)},
   hint:()=>`A square root asks: <b>what number times itself</b> makes this number? Find each square root first, then add.`,
   steps(o){const{X,Y}=o.p;return[`√${X}: what number × itself = ${X}?`,`√${Y}: what number × itself = ${Y}?`,`Now add those two numbers.`]},
   pat(o,p){const{X,Y}=o.p;if(p===X+Y)return'Added the numbers without taking square roots';if(p===(X+Y)/2)return'Divided by 2 instead of taking the square root';return null}}
+,
+add4:{name:'Adding numbers with more than three digits',lesson:'51',
+  gen(L){if(L>=4&&Math.random()<.6){const a=R(10000,49999),b=R(100,999),c=R(1000,9999);return{kind:'num',a:a+b+c,p:{n:[a,b,c]}}}
+    const dg=L<=1?4:L<=3?5:6;const a=R(10**(dg-1),10**dg-1),b=R(10**(dg-2),10**dg-1);if(a===b)return T.add4.gen(L);return{kind:'num',a:a+b,p:{n:[a,b]}}},
+  html(o){const n=o.p.n;return n.length===2?vert([fmt(n[0]),`+&nbsp;${fmt(n[1])}`]):`<p class="ask">Find the sum.</p>`+eq(n.map(fmt).join(' + ')).replace('eq big','eq')},
+  hint:()=>`Line up the digits by place value — ones under ones, tens under tens. Add the ones first. When a column adds up to 10 or more, write the ones digit and carry the other digit to the next column.`,
+  steps(o){const n=o.p.n;return[`Write the numbers in a column with the ones lined up on the right.`,`Ones column: ${n.map(x=>x%10).join(' + ')}. Write the ones digit; carry if the sum is 10 or more.`,`Keep going left: tens, hundreds, thousands… Add any carried number at the top of each column.`,`Check: does your answer have the right number of digits? Put a comma after the thousands.`]},
+  pat(o,p){const n=o.p.n;if(n.length===2){let r=0,m=1,a=n[0],b=n[1];while(a||b){r+=((a%10+b%10)%10)*m;a=Math.floor(a/10);b=Math.floor(b/10);m*=10}if(p===r)return'Forgot to carry'}return null}},
+div1:{name:'Dividing and checking by multiplying',lesson:'51',
+  gen(L){const d=L<=2?R(2,5):R(2,9),q=R(2,9);return{kind:'num',a:q,p:{d,t:d*q}}},
+  html(o){return `<p class="ask">Divide. Check your answer by multiplying.</p>`+ldiv(o.p.d,o.p.t)},
+  hint:o=>`Ask yourself: <b>what number times ${o.p.d}</b> equals ${o.p.t}? Then check: multiply your answer by ${o.p.d}.`,
+  steps(o){const{d,t}=o.p;return[`${t} ÷ ${d} means: how many groups of ${d} are in ${t}?`,`Count by ${d}s until you say ${t}. Count how many numbers you said.`,`Check: your answer × ${d} should equal ${t}.`]},
+  pat(o,p){const{d,t}=o.p;if(p===d*t)return'Multiplied instead of dividing';if(p===t-d)return'Subtracted instead of dividing';return'Division fact slip'}},
+sub4:{name:'Subtracting numbers with more than three digits',lesson:'52',
+  gen(L){let a,b;if(L>=3&&Math.random()<.6){a=pick([1000,2000,3000,5000,10000,20000,30000,40000])*(L>=4?1:1);if(L<=3)a=pick([1000,2000,3000,5000,8000]);b=R(Math.floor(a/10),a-11)}else{const dg=L<=1?4:5;a=R(10**(dg-1)*2,10**dg-1);b=R(10**(dg-2),a-100)}if(a===2*b||b>=a)return T.sub4.gen(L);return{kind:'num',a:a-b,p:{a,b}}},
+  html(o){return vert([fmt(o.p.a),`−&nbsp;${fmt(o.p.b)}`])},
+  hint:()=>`Line up the places. Start with the ones. When the top digit is smaller, regroup (borrow) from the next column. If that column is 0, borrow across the zeros.`,
+  steps(o){const{a,b}=o.p;return[`Ones first: ${a%10} − ${b%10}. ${a%10<b%10?'The top digit is smaller, so you need to regroup.':'You can subtract without regrouping.'}`,`${String(a).includes('0')?'There are zeros on top. Go left until you find a digit that is not 0, borrow from it, and each 0 you pass becomes 9.':'Move left column by column, regrouping when you need to.'}`,`Check: add your answer + ${fmt(b)}. You should get ${fmt(a)}.`]},
+  pat(o,p){const{a,b}=o.p;if(p===noBorrow(a,b))return'Forgot to borrow';if(p===a+b)return'Added instead of subtracting';return null}},
+eqg:{name:'Equal-groups stories (find the groups)',lesson:'52',
+  gen(L){const e=L<=1?R(2,5):R(2,9),g=R(3,9),c=R(0,L>=3?3:2);return{kind:'num',a:c===1?e:c===3?e*g:g,p:{e,g,c,T:e*g,nm:pick(['MarVel','Trushna','Kai','Lena','Rosa'])}}},
+  html(o){const{e,g,c,T:t,nm}=o.p;return word([
+    `${nm} has ${t} tennis balls in cans. There are ${e} tennis balls in each can. How many cans does ${nm} have?`,
+    `${nm} has ${g} boxes of crayons. There are ${t} crayons in all. If each box has the same number, how many crayons are in each box?`,
+    `${t} students sat at tables. There were ${e} students at each table. How many tables were there?`,
+    `There are ${e} muffins in each pack. ${nm} bought ${g} packs. How many muffins did ${nm} buy in all?`][c])},
+  hint:()=>`This is an <b>equal groups</b> story. Formula: <b>number in each group × number of groups = total</b>. Find which number is missing. If you know the total, divide. If the total is missing, multiply.`,
+  steps(o){const{e,g,c,T:t}=o.p;const f=[[`In each group: ${e}. Total: ${t}. Number of groups: <i>n</i>.`,`Write: ${e} × <i>n</i> = ${t}`,`Since you know the total, divide: ${t} ÷ ${e}. Check by multiplying.`],
+    [`Number of groups: ${g}. Total: ${t}. In each group: <i>n</i>.`,`Write: <i>n</i> × ${g} = ${t}`,`Since you know the total, divide: ${t} ÷ ${g}. Check by multiplying.`]];return c===3?[`In each pack: ${e}. Number of packs: ${g}. Total: <i>n</i>.`,`The total is missing, so multiply: ${e} × ${g}.`]:f[c===1?1:0]},
+  pat(o,p){const{e,g,T:t,c}=o.p;if(c!==3&&p===t*(c===1?g:e))return'Multiplied instead of dividing';if(c===3&&p===e+g)return'Added instead of multiplying';return null}},
+divr:{name:'Division with a remainder',lesson:'53',
+  gen(L){const d=L<=1?R(2,5):R(2,9),q=L<=3?R(2,9):R(4,9),r=R(1,d-1);return{kind:'rem',a:{q,r},p:{d,t:d*q+r}}},
+  html(o){const ex=o.a.q===5&&o.a.r===1?'4 R 2':'5 R 1';return `<p class="ask">Divide. Write the answer with a remainder, like <span class="mono">${ex}</span>.</p>`+ldiv(o.p.d,o.p.t)},
+  hint:o=>`Find the biggest number of groups of ${o.p.d} that fit in ${o.p.t} without going over. Multiply, then subtract to find what is left over — that is the remainder. The remainder must be <b>smaller</b> than ${o.p.d}.`,
+  steps(o){const{d,t}=o.p;return[`How many ${d}s fit in ${t}? Try a number: multiply it by ${d}. If the product is more than ${t}, try a smaller number.`,`Write that number on top. Multiply it by ${d} and write the product under ${t}.`,`Subtract. What is left is the remainder. Is it smaller than ${d}? If not, one more group fits.`,`Write your answer as: number R remainder.`]},
+  pat(o,p){const{d}=o.p,a=o.a;if(p.r===0&&p.q===a.q)return'Forgot the remainder';if(p.r>=d)return'Remainder too big (another group fits)';if(p.q===a.q+1)return'One group too many';if(p.q===a.q&&p.r!==a.r)return'Subtraction slip finding the remainder';return'Division slip'}},
+cal:{name:'Calendar and years',lesson:'54',
+  gen(L){const c=R(0,2);if(c===0){const y1=R(1600,1950),y2=R(y1+12,2020);return{kind:'num',a:y2-y1,p:{c,y1,y2,nm:pick(['town','school','library','bridge'])}}}
+    if(c===1){const ms=[['January',31],['February',28],['March',31],['April',30],['May',31],['June',30],['July',31],['August',31],['September',30],['October',31],['November',30],['December',31]];const m=pick(ms),leap=m[0]==='February'&&Math.random()<.5;return{kind:'num',a:m[1]+(leap?1:0),p:{c,m:m[0],leap}}}
+    const leap=Math.random()<.5;return{kind:'num',a:leap?366:365,p:{c,leap}}},
+  html(o){const p=o.p;if(p.c===0)return word(`A ${p.nm} was built in ${p.y1}. How many years old was the ${p.nm} in ${p.y2}?`);if(p.c===1)return word(`How many days are in ${p.m}${p.m==='February'?(p.leap?' in a leap year':' in a common year'):''}?`);return word(`How many days are in a ${p.leap?'leap':'common'} year?`)},
+  hint(o){const c=o.p.c;return c===0?`Use <b>later − earlier = difference</b>. Subtract the earlier year from the later year.`:c===1?`Remember the rhyme: <i>"Thirty days have September, April, June, and November…"</i> February is the special month. All the rest have thirty-one.`:`A common year has the regular number of days. A leap year has <b>one extra day</b> (February 29).`},
+  steps(o){const p=o.p;return p.c===0?[`The earlier year is ${p.y1}. The later year is ${p.y2}.`,`Write: ${p.y2} − ${p.y1} = <i>d</i>.`,`Subtract, regrouping when you need to.`]:p.c===1?[`Say the rhyme: Thirty days have September, April, June, and November.`,p.m==='February'?`February has twenty-eight days in a common year. A leap year adds one more day.`:`Is ${p.m} in the rhyme? If yes, it has thirty days. If not (and it isn't February), it has thirty-one.`]:[`A common year has three hundred sixty-five days.`,p.leap?`A leap year adds one extra day to that.`:`This is a common year.`]},
+  pat(o,p){const q=o.p;if(q.c===0&&p===q.y1+q.y2)return'Added the years instead of subtracting';if(q.c===1&&[28,29,30,31].includes(p))return'Mixed up the days in the month';if(q.c===2&&[365,366].includes(p))return'Mixed up common and leap years';return null}},
+r1000:{name:'Rounding to the nearest thousand',lesson:'54',
+  gen(L){let n;do{n=L<=2?R(1100,9899):R(10100,98900)}while(n%1000===0);const lo=n-n%1000;return{kind:'num',a:n%1000>=500?lo+1000:lo,p:{n}}},
+  html(o){return eq(`Round ${fmt(o.p.n)} to the nearest thousand.`).replace('eq big','eq')},
+  hint:()=>`Which two thousands is it between? Look at the <b>hundreds</b> digit: 5 or more → round up. 4 or less → round down.`,
+  steps(o){const n=o.p.n,h=Math.floor(n/100)%10;return[`Find the thousands just below and just above ${fmt(n)}.`,`Look at the hundreds digit of ${fmt(n)}: it is <b>${h}</b>.`,`Is ${h} 5 or more? If yes, go up to the next thousand. If not, go down. All the digits after the thousands become zeros.`]},
+  pat(o,p){const n=o.p.n,lo=n-n%1000;if(p===lo||p===lo+1000)return'Rounded the wrong way';const hh=Math.floor(n/100)%10>=5?n-n%100+100:n-n%100;if(p===hh||p===n-n%100)return'Rounded to the nearest hundred instead';return null}},
+prime:{name:'Prime numbers and multiples',lesson:'55',
+  gen(L){const mx=L<=2?30:60,isP=x=>{if(x<2)return false;for(let i=2;i*i<=x;i++)if(x%i===0)return false;return true};
+    if(Math.random()<.5){const ps=[],cs=[];for(let i=4;i<=mx;i++)(isP(i)?ps:cs).push(i);const pr=pick(ps),opts=shuffle([{t:String(pr),g:'ok'},...shuffle(cs.filter(x=>x%2||x>20)).slice(0,3).map(x=>({t:String(x),g:x%2?'Picked an odd composite number (has other factors)':'Picked an even number (2 is a factor)',x}))]);return{kind:'choice',a:opts.findIndex(x=>x.g==='ok'),p:{c:0,opts}}}
+    const n=L<=2?R(2,6):R(3,9),k=R(2,L<=2?6:9);return{kind:'num',a:n*k,p:{c:1,n,k}}},
+  html(o){const ORD=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth'];return o.p.c===0?`<p class="ask">Which of these numbers is a <b>prime</b> number?</p>`:`<p class="ask">What is the <b>${ORD[o.p.k]}</b> multiple of ${o.p.n}?</p>`},
+  hint(o){return o.p.c===0?`A <b>prime</b> number has exactly two factors: 1 and itself. If you can make an array with more than one row (like 3 rows of 5), it is <b>composite</b>.`:`The multiples of ${o.p.n} are the numbers you say when you <b>count by ${o.p.n}s</b>.`},
+  steps(o){if(o.p.c===0)return[`For each number, try dividing by 2, 3, 5 and 7.`,`If one of those divides evenly (and isn't the number itself), the number is composite. Cross it out.`,`The number that nothing divides evenly except 1 and itself is the prime.`];const{n,k}=o.p;return[`Count by ${n}s, starting at ${n}: that's the first multiple.`,`Keep counting and keep track on your fingers until you reach multiple number ${k}.`,`Or just multiply: ${n} × ${k}.`]},
+  pat(o,p){if(o.kind==='choice')return o.p.opts[p].g;const{n,k}=o.p;if(p===n*(k-1)||p===n*(k+1))return'Counted one multiple too few or too many';if(p===n+k)return'Added instead of multiplying';return'Multiplication fact slip'}},
+cmpf:{name:'Comparing fractions with pictures',lesson:'56',
+  gen(L){const ds=L<=1?[2,4,8]:[2,3,4,5,6,8,10];let a,b,c,d;do{b=pick(ds);d=L<=1&&Math.random()<.5?b:pick(ds);a=R(1,b-1);c=R(1,d-1)}while(b===d&&a===c);const v=a*d-c*b,opts=['>','<','='].map(t=>({t,g:'x'}));const ai=v>0?0:v<0?1:2;opts.forEach((x,i)=>x.g=i===ai?'ok':i===2?'Said equal when they are not':ai===2?'Missed that the fractions are equal':'Mixed up greater than and less than');return{kind:'choice',a:ai,p:{a,b,c,d,opts}}},
+  html(o){const{a,b,c,d}=o.p;return `<p class="ask">Compare. Choose &gt;, &lt;, or =.</p>`+eq(`${frac(a,b)} <span class="cmpbox">○</span> ${frac(c,d)}`)+barsSVG([[a,b],[c,d]])},
+  hint:()=>`Look at the two bars. They are the same size. The fraction with <b>more of its bar shaded</b> is the greater fraction. If the shaded parts are the same length, the fractions are equal.`,
+  steps(o){const{a,b,c,d}=o.p;return[`The top bar is cut into ${b} equal parts and ${a} are shaded.`,`The bottom bar is cut into ${d} equal parts and ${c} are shaded.`,`Put your finger at the end of each shaded part. Which one reaches farther? The open side of &gt; or &lt; faces the bigger fraction.`]},
+  pat(o,p){return o.p.opts[p].g}},
+rate:{name:'Rate word problems',lesson:'57',
+  gen(L){const t=R(2,L<=2?6:9),r=L<=1?R(2,10):L<=3?R(11,30):R(31,65),c=R(0,3);return{kind:'num',a:r*t,p:{r,t,c,nm:pick(['Angela','Barak','Sofia','Malik','Ivy'])}}},
+  html(o){const{r,t,c,nm}=o.p;return word([`${nm} drove ${r} miles in one hour. At that rate, how far can ${nm} drive in ${t} hours?`,`${nm} reads ${r} pages every day. How many pages will ${nm} read in ${t} days?`,`A machine makes ${r} toys each minute. How many toys does it make in ${t} minutes?`,`${nm} earns $${r} each week. How many dollars will ${nm} earn in ${t} weeks?`][c])},
+  hint:()=>`A rate tells how many in <b>each</b> hour, day or week. Formula: <b>rate × number of times = total</b>.`,
+  steps(o){const{r,t}=o.p;return[`The rate is ${r} in each one. The number of times is ${t}.`,`Write: ${t} × ${r} = <i>n</i>.`,`Multiply. You can also make a table: start with 1 → ${r}, then add ${r} for each one more, until you reach ${t}.`]},
+  pat(o,p){const{r,t}=o.p;if(p===r+t)return'Added instead of multiplying';if(p===r*(t-1)||p===r*(t+1))return'Counted one time too few or too many';return null}},
+m3:{name:'Multiplying 3-digit numbers',lesson:'58',
+  gen(L){if(L>=4&&Math.random()<.4){const c=R(101,999),b=R(3,9);return{kind:'money',a:c*b,p:{a:c,b,mon:1}}}let a,b;if(L<=1){do{a=R(111,444);b=R(2,3)}while([...String(a)].some(x=>+x*b>9))}else{a=R(123,987);b=R(3,9)}return{kind:'num',a:a*b,p:{a,b,mon:0}}},
+  html(o){const{a,b,mon}=o.p;return vert([mon?money(a):String(a),`×&nbsp;&nbsp;&nbsp;${b}`])},
+  hint:o=>`Multiply the <b>ones</b> digit first, then the <b>tens</b>, then the <b>hundreds</b>. Carry when a product is 10 or more and add it to the next product.${o.p.mon?' Put the $ and decimal point in your answer: two digits after the point.':''}`,
+  steps(o){const{a,b}=o.p,d=String(a).padStart(3,'0').split('').map(Number);const p1=d[2]*b;return[`Ones: ${d[2]} × ${b} = ${p1}. Write ${p1%10}${p1>=10?`, carry ${Math.floor(p1/10)}`:''}.`,`Tens: ${d[1]} × ${b}${p1>=10?', plus the carried number':''}. Write the ones digit and carry the rest.`,`Hundreds: ${d[0]} × ${b}, plus anything carried. Write the whole number.`]},
+  pat(o,p){const{a,b}=o.p;let r=0,m=1,x=a;while(x){r+=((x%10)*b%10)*m;x=Math.floor(x/10);m*=10}if(p===r)return'Forgot to carry';if(p===a+b)return'Added instead of multiplying';if(o.p.mon&&p===o.a*100)return'Left out the decimal point';return'Multiplication slip'}},
+est:{name:'Estimating answers',lesson:'59',
+  gen(L){const c=R(0,L<=1?1:2);if(c===0){let a,b;do{a=R(120,880);b=R(120,880)}while(a%100===50||b%100===50||a%100===0||b%100===0);const ra=Math.round(a/100)*100,rb=Math.round(b/100)*100;return{kind:'num',a:ra+rb,p:{c,a,b,ra,rb}}}
+    if(c===1){let a,b;do{a=R(420,980);b=R(120,a-150)}while(a%100===50||b%100===50||a%100===0||b%100===0);const ra=Math.round(a/100)*100,rb=Math.round(b/100)*100;if(ra<=rb)return T.est.gen(L);return{kind:'num',a:ra-rb,p:{c,a,b,ra,rb}}}
+    let a,b;do{a=R(21,98);b=R(3,9)}while(a%10===5||a%10===0);const ra=Math.round(a/10)*10;return{kind:'num',a:ra*b,p:{c,a,b,ra,rb:b}}},
+  html(o){const{c,a,b}=o.p;return c===0?`<p class="ask">Estimate the sum of ${a} and ${b} by rounding each number to the nearest <b>hundred</b> first.</p>`:c===1?`<p class="ask">Estimate: ${a} − ${b}. Round each number to the nearest <b>hundred</b> first.</p>`:`<p class="ask">Estimate the product: ${a} × ${b}. Round ${a} to the nearest <b>ten</b> first.</p>`},
+  hint:o=>`Estimating means <b>round first</b>, then do the math with the rounded numbers. Your answer won't be exact — it should be close.`,
+  steps(o){const{c,a,b}=o.p;return c===2?[`Round ${a} to the nearest ten. Look at the ones digit.`,`Multiply your rounded number × ${b}. Tip: multiply the tens digit by ${b}, then put a 0 on the end.`]:[`Round ${a} to the nearest hundred. Look at the tens digit.`,`Round ${b} to the nearest hundred.`,`${c===0?'Add':'Subtract'} the two rounded numbers.`]},
+  pat(o,p){const{c,a,b}=o.p;const ex=c===0?a+b:c===1?a-b:a*b;if(p===ex)return'Gave the exact answer instead of an estimate';return'Rounded wrong before estimating'}},
+rateT:{name:'Rate problems with a given total',lesson:'60',
+  gen(L){const r=L<=1?R(2,5):R(2,12),t=R(2,9),c=R(0,2);return{kind:'num',a:c===0?t:r,p:{r,t,c,T:r*t,nm:pick(['Javier','Alexis','Mia','Noah','Ruby'])}}},
+  html(o){const{r,t,c,T:tt,nm}=o.p;return word([`${nm} can sharpen ${r} pencils in a minute. How many minutes will it take ${nm} to sharpen ${tt} pencils?`,`The troop hiked ${tt} miles in ${t} hours. The troop's average rate was how many miles per hour?`,`${nm} was paid $${tt} for ${t} hours of work. How many dollars was ${nm} paid for each hour?`][c])},
+  hint:()=>`Rate × time = total. Here you already know the <b>total</b>, so <b>divide</b> to find the missing number.`,
+  steps(o){const{r,t,c,T:tt}=o.p;return c===0?[`Rate: ${r} each minute. Total: ${tt}. Minutes: <i>n</i>.`,`Write: ${r}<i>n</i> = ${tt}.`,`Divide: ${tt} ÷ ${r}. Check by multiplying.`]:[`Time: ${t} hours. Total: ${tt}. Rate: <i>n</i> each hour.`,`Write: ${t}<i>n</i> = ${tt}.`,`Divide: ${tt} ÷ ${t}. Check by multiplying.`]},
+  pat(o,p){const{r,t,T:tt,c}=o.p;if(p===tt*(c===0?r:t))return'Multiplied instead of dividing';if(p===tt-(c===0?r:t))return'Subtracted instead of dividing';return'Division fact slip'}}
+
 };
-const ORDER=['addend','change','round','shade','words','clock','ruler','numline','diff','mntop','mnmid','mf','msub','m10','m21','pa','pm','addm','decs','sqrt'];
-const FMT={num:'a number like 245',money:'money like $4.25',time:'a time like 7:15',mixed:'a mixed number like 2 1/2'};
+const GUIDE=['addend','change','round','shade','words','clock','ruler','numline','diff','mntop','mnmid','mf','msub','m10','m21','pa','pm','addm','decs','sqrt'];
+const NEWL=['add4','div1','sub4','eqg','divr','cal','r1000','prime','cmpf','rate','m3','est','rateT'];
+const ORDER=[...GUIDE,...NEWL];
+const FMT={rem:'an answer like 4 R 2',num:'a number like 245',money:'money like $4.25',time:'a time like 7:15',mixed:'a mixed number like 2 1/2'};
 
 /* ---------- storage ---------- */
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.quizzes))return d}catch(e){}
@@ -424,33 +526,40 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
 function parse(kind,s){s=String(s).trim();if(!s)return null;
   if(kind==='num'){s=s.replace(/[,\s]/g,'');if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return null;return parseFloat(s)}
   if(kind==='money'){s=s.replace(/[,\s]/g,'');let m=s.match(/^(\d+)¢$/);if(m)return +m[1];s=s.replace(/^\$/,'');if(!/^(\d+\.?\d*|\.\d+)$/.test(s))return null;return Math.round(parseFloat(s)*100)}
+  if(kind==='rem'){const m=s.match(/^(\d+)\s*(?:(?:r|rem|remainder)\s*(\d+))?$/i);if(!m)return null;return{q:+m[1],r:m[2]?+m[2]:0}}
   if(kind==='time'){const m=s.toLowerCase().match(/^(\d{1,2})\s*[:.]\s*(\d{2})\s*(a\.?\s*m\.?|p\.?\s*m\.?)?$/);if(!m)return null;const h=+m[1],mi=+m[2];if(h<1||h>12||mi>59)return null;return{h,m:mi}}
   if(kind==='mixed'){s=s.replace(/\s+/g,' ').replace(/(\d)-(\d)/,'$1 $2');let m;
     if((m=s.match(/^(\d+) (\d+)\s*\/\s*(\d+)$/))&&+m[3]>0)return{w:+m[1],n:+m[2],d:+m[3],v:[+m[1]*+m[3]+ +m[2],+m[3]]};
     if((m=s.match(/^(\d+)\s*\/\s*(\d+)$/))&&+m[2]>0)return{w:0,n:+m[1],d:+m[2],v:[+m[1],+m[2]]};
     if((m=s.match(/^(\d+)$/)))return{w:+m[1],n:0,d:1,v:[+m[1],1]};return null}
   return null}
-function isRight(o,p){switch(o.kind){case'num':return Math.abs(p-o.a)<1e-9;case'money':return p===o.a;case'time':return p.h===o.a.h&&p.m===o.a.m;
+function isRight(o,p){switch(o.kind){case'num':return Math.abs(p-o.a)<1e-9;case'money':return p===o.a;case'time':return p.h===o.a.h&&p.m===o.a.m;case'rem':return p.q===o.a.q&&p.r===o.a.r;
   case'mixed':return p.v[0]*o.a[1]===o.a[0]*p.v[1];default:return p===o.a}}
-function ansText(o){switch(o.kind){case'money':return money(o.a);case'time':return o.a.h+':'+pad(o.a.m);case'mixed':{const w=Math.floor(o.a[0]/o.a[1]);return mixedStr(w,o.a[0]-w*o.a[1],o.a[1])}
+function ansText(o){switch(o.kind){case'money':return money(o.a);case'time':return o.a.h+':'+pad(o.a.m);case'rem':return o.a.q+' R '+o.a.r;case'mixed':{const w=Math.floor(o.a[0]/o.a[1]);return mixedStr(w,o.a[0]-w*o.a[1],o.a[1])}
   case'choice':return o.p.opts[o.a].t;case'shade':return `${o.a} parts shaded`;default:return String(+o.a.toFixed(2))}}
 function rawText(o,raw){if(o.kind==='choice')return o.p.opts[raw].t;if(o.kind==='shade')return raw+' parts shaded';return String(raw)}
 function qText(o){const d=document.createElement('div');d.innerHTML=T[o.t].html(o);d.querySelectorAll('.fr').forEach(f=>f.textContent=' '+f.children[0].textContent+'/'+f.children[1].textContent);d.querySelectorAll('.vert>div').forEach(v=>v.append(' '));d.querySelectorAll('svg').forEach(s=>s.remove());let t=d.textContent.replace(/\s+/g,' ').trim();
   const p=o.p;if(o.t==='clock')t+=` (clock shows ${p.h}:${pad(p.m)})`;if(o.t==='ruler')t+=` (segment is ${p.q} quarter-inches)`;if(o.t==='numline')t+=` (${p.d} spaces from ${p.w} to ${p.w+1})`;if(o.t==='shade'&&!p.draw)t+=` (${p.w} ${p.n}/${p.d} shaded)`;return t}
-function exampleFor(o){const ex={num:['245','80','1.5'],money:['$4.25','$12.60'],time:['7:15','10:40'],mixed:['2 1/2','5 3/8','1 1/3']}[o.kind]||[''];
+function exampleFor(o){const ex={rem:['4 R 2','6 R 1'],num:['245','80','1.5'],money:['$4.25','$12.60'],time:['7:15','10:40'],mixed:['2 1/2','5 3/8','1 1/3']}[o.kind]||[''];
   const a=ansText(o).replace('$','');for(const e of ex)if(e.replace('$','')!==a)return e;return ex[0]}
 
 /* ---------- quiz building ---------- */
-function compact(it){return{t:it.t,num:it.num,q:qText(it.o),ans:ansText(it.o),first:it.first,done:it.done&&!it.gaveUp,gaveUp:it.gaveUp,tries:it.tries,secs:it.secs,hint:it.hint,expl:it.expl,wrong:it.wrong.map(w=>({raw:rawText(it.o,w.raw),pat:w.pat}))}}
-function allItems(){const out=[];for(const q of DB.quizzes)for(const it of q.items)out.push({...it,date:q.date});if(DB.cur)for(const it of DB.cur.items)if(it.done||it.wrong.length)out.push({...compact(it),date:DB.cur.date});return out}
+function compact(it){return{t:it.t,num:it.num,L:it.L,q:qText(it.o),ans:ansText(it.o),first:it.first,done:it.done&&!it.gaveUp,gaveUp:it.gaveUp,tries:it.tries,secs:it.secs,hint:it.hint,expl:it.expl,wrong:it.wrong.map(w=>({raw:rawText(it.o,w.raw),pat:w.pat}))}}
+function allItems(){const out=[];for(const q of DB.quizzes)for(const it of q.items)out.push({...it,date:q.date});if(DB.cur)for(const it of DB.cur.items)if(it.o&&(it.done||it.wrong.length))out.push({...compact(it),date:DB.cur.date});return out}
 function typeStats(){const s={};for(const t of ORDER)s[t]={n:0,first:0,secs:0,hints:0,pats:{}};
   for(const it of allItems()){const x=s[it.t];if(!x)continue;x.n++;if(it.first)x.first++;x.secs+=it.secs||0;if(it.hint)x.hints++;for(const w of it.wrong||[])if(w.pat)x.pats[w.pat]=(x.pats[w.pat]||0)+1}return s}
-function newQuiz(){const st=typeStats();const mk=t=>Object.assign(T[t].gen(),{t});const items=ORDER.map(t=>({t,o:mk(t)}));
+function newQuiz(){const st=typeStats();DB.level=Math.max(1,(DB.level||1)-1);DB.streak=0;DB.missRun=0;
+  const items=ORDER.map(t=>({t}));
   const w=ORDER.map(t=>{const x=st[t];return x.n?1+4*(1-x.first/x.n):1.5});const used={};
-  while(items.length<N){let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}const t=ORDER[Math.min(i,ORDER.length-1)];if((used[t]||0)>=2)continue;used[t]=(used[t]||0)+1;items.push({t,o:mk(t)})}
-  const extra=shuffle(items.splice(20));items.push(...extra);
-  items.forEach((it,i)=>Object.assign(it,{num:i+1,tries:0,wrong:[],first:false,done:false,secs:0,hint:false,expl:false,skips:0,gaveUp:false}));
-  DB.cur={id:Date.now(),date:new Date().toISOString(),secs:0,order:items.map((_,i)=>i),pos:0,items};save()}
+  while(items.length<N){let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}const t=ORDER[Math.min(i,ORDER.length-1)];if((used[t]||0)>=2)continue;used[t]=(used[t]||0)+1;items.push({t})}
+  const extra=shuffle(items.splice(ORDER.length));items.push(...extra);
+  items.forEach((it,i)=>Object.assign(it,{num:i+1,o:null,L:0,tries:0,wrong:[],first:false,done:false,secs:0,hint:false,expl:false,skips:0,gaveUp:false}));
+  DB.cur={id:Date.now(),date:new Date().toISOString(),secs:0,order:items.map((_,i)=>i),pos:0,items,startL:DB.level,maxL:DB.level};save()}
+const mk=(t,L)=>Object.assign(T[t].gen(L),{t});
+function levelAfter(first){const c=DB.cur;let up=false;
+  if(first){DB.streak=(DB.streak||0)+1;DB.missRun=0;if(DB.streak>=3){DB.streak=0;if(DB.level<MAXL){DB.level++;up=true}}}
+  else{DB.streak=0;DB.missRun=(DB.missRun||0)+1;if(DB.missRun>=2){DB.missRun=0;if(DB.level>1)DB.level--}}
+  if(c)c.maxL=Math.max(c.maxL||1,DB.level);return up}
 
 /* ---------- views ---------- */
 let view='home',ticker=null,shadeState=null;
@@ -460,11 +569,11 @@ function setStars(){$('starN').textContent=DB.stars}
 function showHome(){view='home';stopTick();$('card').hidden=true;$('homeTop').hidden=true;$('home').hidden=false;
   const c=DB.cur,last=DB.quizzes.slice(-5).reverse();
   const doneN=c?c.items.filter(i=>i.done).length:0;
-  let h=`<div class="card hero"><p class="kicker">Today's quiz</p><h2>35 questions, just like your Saxon test</h2>
-  <p class="tip">Word stories, clocks, rulers, number lines, money and more. Take your time — hints and step-by-step help are here if you get stuck.</p>
-  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${N} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the quiz ›</button>`}</div>
+  let h=`<div class="card hero"><p class="kicker">Today's quiz</p><h2>${N} questions, just like your Saxon lessons and tests</h2>
+  <p class="tip">Word stories, clocks, rulers, big-number adding and subtracting, division with remainders, rates, estimating and more. Get 3 right in a row and the questions climb higher! Take your time — hints and step-by-step help are here if you get stuck.</p>
+  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${c.items.length} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the quiz ›</button>`}</div>
   ${c?'<button class="back" id="fresh">Start a brand-new quiz instead</button>':''}</div>`;
-  if(last.length){h+=`<div class="card"><h3 class="h3">My last quizzes</h3><div class="hist">${last.map(q=>{const f=q.items.filter(i=>i.first).length;return `<div class="hrow"><span>${new Date(q.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><b>${f} / ${N}</b><span class="gpill">${GR(Math.round(f/N*100))}</span><span class="tip">⏱ ${mmss(q.secs)}</span></div>`}).join('')}</div></div>`;
+  if(last.length){h+=`<div class="card"><h3 class="h3">My last quizzes</h3><div class="hist">${last.map(q=>{const f=q.items.filter(i=>i.first).length,qn=q.items.length;return `<div class="hrow"><span>${new Date(q.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><b>${f} / ${qn}</b><span class="gpill">${GR(Math.round(f/qn*100))}</span><span class="tip">⏱ ${mmss(q.secs)}</span></div>`}).join('')}</div></div>`;
     const st=typeStats(),good=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n>=.85).map(t=>T[t].name),work=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n<.7).map(t=>T[t].name);
     if(good.length||work.length)h+=`<div class="card sw">${good.length?`<p><span class="pill s">Super strong</span> ${good.slice(0,5).join(' · ')}</p>`:''}${work.length?`<p><span class="pill w">Keep practicing</span> ${work.slice(0,5).join(' · ')}</p>`:''}</div>`}
   $('home').innerHTML=h;
@@ -476,12 +585,12 @@ function cur(){const c=DB.cur;return c.items[c.order[c.pos]]}
 function dots(){const c=DB.cur;return `<div class="dots" aria-hidden="true">${c.items.map((it,i)=>`<span class="dot ${it.done?(it.first?'ok':it.gaveUp?'no':'fix'):''}${i===c.order[c.pos]?' cur':''}">${i+1}</span>`).join('')}</div>`}
 function showQ(){view='q';$('home').hidden=true;$('card').hidden=false;$('homeTop').hidden=false;const c=DB.cur;
   if(c.pos>=c.order.length)return finish();
-  const it=cur(),o=it.o,ty=T[o.t];shadeState=o.kind==='shade'?(it.shade||Array((o.p.w+1)*o.p.d).fill(0)):null;
+  const it=cur();if(!it.o){it.L=DB.level;it.o=mk(it.t,it.L);save()}const o=it.o,ty=T[o.t];shadeState=o.kind==='shade'?(it.shade||Array((o.p.w+1)*o.p.d).fill(0)):null;
   let ans='';
   if(o.kind==='choice')ans=`<div class="choices">${o.p.opts.map((x,i)=>`<button class="choice" data-i="${i}"${(it.wrong||[]).some(w=>w.raw===i)?' disabled':''}>${esc(x.t)}</button>`).join('')}</div>`;
   else if(o.kind==='shade')ans=`<div class="row"><button class="btn" id="chk">Check my shading</button><button class="btn ghost" id="clr" type="button">Clear</button></div>`;
   else ans=`<form class="ans" id="f" autocomplete="off"><input id="in" inputmode="${o.kind==='num'||o.kind==='money'?'decimal':'text'}" aria-label="Your answer" placeholder="Your answer"><button class="btn">Check</button></form><p class="tip">Write ${o.kind==='num'?'a number':FMT[o.kind].replace(/ like.*/,'')} like <span class="mono">${exampleFor(o)}</span>.</p>`;
-  $('card').innerHTML=`<div class="top"><span>Question ${it.num} of ${N}${it.skips?' · back again':''}</span><span>Lesson ${ty.lesson}</span><span class="clock" id="clk">⏱ ${mmss(c.secs)}</span></div>${dots()}
+  $('card').innerHTML=`<div class="top"><span>Question ${it.num} of ${c.items.length}${it.skips?' · back again':''}</span><span>Lesson ${ty.lesson}</span><span class="clock" id="clk">⏱ ${mmss(c.secs)}</span></div>${dots()}
    <div class="qbody"><span class="qn">${it.num}.</span><div class="qmain">${ty.html(o,shadeState)}</div></div>${ans}<div id="fb"></div><div id="help"></div>`;
   wire(it);renderHelp(it);startTick();
   const inp=$('in');if(inp)setTimeout(()=>inp.focus({preventScroll:true}),50);window.scrollTo(0,0)}
@@ -502,8 +611,8 @@ function answer(it,raw){if(it.done)return;const o=it.o,p=o.kind==='choice'||o.ki
   if(p===null){fb('bad',`<p>Hmm, I can't read that. Write ${FMT[o.kind]?FMT[o.kind].replace(/like.*/,''):'it'} like <span class="mono">${exampleFor(o)}</span>.</p>`);return}
   if(o.kind==='mixed'&&isRight(o,p)&&p.n>=p.d&&p.d>1){fb('hint',`<p>That's the right amount! Now write it as a <b>mixed number</b>: a whole number and a fraction.</p>`);return}
   if(o.kind==='shade'&&p===0){fb('bad',`<p>Tap the parts of the circles to shade them first.</p>`);return}
-  if(isRight(o,p)){it.done=true;it.first=it.tries===0;DB.stars+=it.first?2:1;setStars();save();
-    fb('good',`<p>${pick(CHEERS)} ${it.first?'+2 ★':'+1 ★ — you fixed it!'}</p>`);
+  if(isRight(o,p)){it.done=true;it.first=it.tries===0;DB.stars+=it.first?2:1;setStars();const up=levelAfter(it.first);save();
+    fb('good',`<p>${pick(CHEERS)} ${it.first?'+2 ★':'+1 ★ — you fixed it!'}</p>${up?'<p class="lvl">🌟 Three in a row! The next questions get a little more challenging.</p>':''}`);
     $('help').innerHTML='';const last=DB.cur.pos>=DB.cur.order.length-1;
     $('fb').insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="nx">${last?'See my results ›':'Next question ›'}</button></div>`);
     document.querySelectorAll('#f input,#f button,.choice,#chk,#clr').forEach(e=>e.disabled=true);
@@ -514,15 +623,15 @@ function answer(it,raw){if(it.done)return;const o=it.o,p=o.kind==='choice'||o.ki
   if(o.kind==='choice')document.querySelector(`.choice[data-i="${raw}"]`).disabled=true;
   const msg=it.tries<hintAt?`<p><b class="h">Not quite.</b> Check your work and try again — you can do it!</p><p class="tip">Try ${it.tries} of ${hintAt} before a hint.</p>`:it.tries===hintAt?`<p><b class="h">Not yet.</b> Here's a hint to help you.</p>`:`<p><b class="h">Still not quite.</b> Let's go step by step together.</p>`;
   fb('bad',msg);renderHelp(it);const inp=$('in');if(inp){inp.select();inp.focus({preventScroll:true})}}
-function skip(it){const c=DB.cur;if(it.skips<1){it.skips++;c.order.push(c.order[c.pos])}else{it.done=true;it.gaveUp=true}c.pos++;save();showQ()}
+function skip(it){const c=DB.cur;if(it.skips<1){it.skips++;c.order.push(c.order[c.pos])}else{it.done=true;it.gaveUp=true;levelAfter(false)}c.pos++;save();showQ()}
 function next(){DB.cur.pos++;save();showQ()}
-function finish(){stopTick();const c=DB.cur;const q={id:c.id,date:c.date,secs:c.secs,items:c.items.map(compact)};
+function finish(){stopTick();const c=DB.cur;const q={id:c.id,date:c.date,secs:c.secs,startL:c.startL,maxL:c.maxL,endL:DB.level,items:c.items.map(compact)};
   DB.quizzes.push(q);DB.cur=null;save();
-  const f=q.items.filter(i=>i.first).length,fixed=q.items.filter(i=>i.done&&!i.first).length,pc=Math.round(f/N*100);
+  const f=q.items.filter(i=>i.first).length,fixed=q.items.filter(i=>i.done&&!i.first).length,qn=q.items.length,pc=Math.round(f/qn*100);
   const st={};for(const it of q.items){(st[it.t]=st[it.t]||{n:0,f:0}).n++;if(it.first)st[it.t].f++}
   const good=ORDER.filter(t=>st[t]&&st[t].f===st[t].n).map(t=>T[t].name),work=ORDER.filter(t=>st[t]&&st[t].f<st[t].n).map(t=>T[t].name);
   $('card').innerHTML=`<div class="cheer"><p class="big">Quiz complete! 🎉</p>
-   <div class="grade"><span class="gl">${GR(pc)}</span><div><b>${f} of ${N}</b> right on the first try (${pc}%)<br>${fixed?`${fixed} more fixed with help · `:''}⏱ ${mmss(q.secs)} total · about ${Math.round(q.secs/N)} sec each</div></div></div>
+   <div class="grade"><span class="gl">${GR(pc)}</span><div><b>${f} of ${qn}</b> right on the first try (${pc}%)<br>${fixed?`${fixed} more fixed with help · `:''}⏱ ${mmss(q.secs)} total · about ${Math.round(q.secs/qn)} sec each</div></div></div>
    <div class="sw">${good.length?`<p><span class="pill s">Strong today</span> ${good.slice(0,6).join(' · ')}</p>`:''}${work.length?`<p><span class="pill w">Let's practice</span> ${work.slice(0,6).join(' · ')}</p>`:''}</div>
    <div class="row"><button class="btn" id="hm">Back to home</button></div>`;
   $('hm').onclick=showHome;burst(80);renderReport();window.scrollTo(0,0)}
@@ -540,19 +649,19 @@ function renderReport(){const qs=DB.quizzes,st=typeStats(),items=allItems();
   const strong=rows.filter(t=>st[t].n>=3&&pc(st[t])>=85),weak=rows.filter(t=>st[t].n>=2&&pc(st[t])<70);
   const pats={};for(const it of items)for(const w of it.wrong||[]){if(!w.pat)continue;const k=w.pat;(pats[k]=pats[k]||{n:0,t:{},ex:null}).n++;pats[k].t[it.t]=1;pats[k].ex={q:it.q,raw:w.raw,ans:it.ans}}
   const pr=Object.entries(pats).sort((a,b)=>b[1].n-a[1].n);
-  const wk={};for(const q of qs){const k=weekKey(q.date);(wk[k]=wk[k]||{q:0,f:0,s:0});wk[k].q++;wk[k].f+=q.items.filter(i=>i.first).length;wk[k].s+=q.secs}
-  const avg=qs.length?Math.round(qs.reduce((a,q)=>a+q.items.filter(i=>i.first).length,0)/qs.length/N*100):null;
+  const wk={};for(const q of qs){const k=weekKey(q.date);(wk[k]=wk[k]||{q:0,f:0,s:0});wk[k].q++;wk[k].f+=q.items.filter(i=>i.first).length/q.items.length;wk[k].s+=q.secs}
+  const avg=qs.length?Math.round(qs.reduce((a,q)=>a+q.items.filter(i=>i.first).length/q.items.length,0)/qs.length*100):null;
   const recent=[];for(const q of qs.slice().reverse())for(const it of q.items)if(it.wrong.length&&recent.length<15)recent.push({...it,date:q.date});
-  let h=`<p>${qs.length} quiz${qs.length===1?'':'zes'} finished${DB.cur?' · 1 in progress':''}${avg!=null?` · average first-try score <b>${avg}%</b>`:''}.</p>`;
+  let h=`<p>${qs.length} quiz${qs.length===1?'':'zes'} finished${DB.cur?' · 1 in progress':''}${avg!=null?` · average first-try score <b>${avg}%</b>`:''}. Current difficulty level: <b>${DB.level||1} of ${MAXL}</b> (she isn't shown this; it goes up after 3 first-try right in a row and down after 2 misses in a row).</p>`;
   h+=`<div class="sw"><h3>Strengths</h3><p>${strong.length?strong.map(t=>`<span class="pill s">${T[t].name}</span>`).join(' '):'<span class="tip">Needs at least 3 tries on a skill with 85%+ first-try.</span>'}</p><h3>Needs work</h3><p>${weak.length?weak.map(t=>`<span class="pill w">${T[t].name}</span>`).join(' '):'<span class="tip">Nothing below 70% yet.</span>'}</p></div>`;
   h+=`<h3>Skills by Saxon lesson (weakest first)</h3><div class="tbl"><table><tr><th>Skill</th><th>Lesson</th><th>Asked</th><th>1st try</th><th>Avg time</th><th>Hints</th><th>Most common mistake</th></tr>${rows.map(t=>{const x=st[t];return `<tr><td>${T[t].name}</td><td>${T[t].lesson}</td><td>${x.n}</td><td class="${pc(x)>=85?'g':pc(x)<70?'b':''}">${pc(x)}%</td><td>${Math.round(x.secs/x.n)}s</td><td>${x.hints}</td><td>${topPat(x)}</td></tr>`}).join('')}</table></div>`;
   h+=`<h3>Mistake patterns</h3>${pr.length?`<div class="tbl"><table><tr><th>Pattern</th><th>Times</th><th>Where</th><th>Example</th></tr>${pr.map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${Object.keys(v.t).map(t=>T[t].name).join(', ')}</td><td class="wrap">${esc(v.ex.q)} — wrote <b class="b">${esc(v.ex.raw)}</b>, answer ${esc(v.ex.ans)}</td></tr>`).join('')}</table></div>`:'<p class="tip">No mistakes yet!</p>'}`;
-  if(qs.length)h+=`<h3>Quizzes</h3><div class="tbl"><table><tr><th>Date</th><th>1st try</th><th>Grade</th><th>Fixed</th><th>Skipped</th><th>Hints</th><th>Total time</th><th>Per question</th></tr>${qs.slice().reverse().map(q=>{const f=q.items.filter(i=>i.first).length;return `<tr><td>${new Date(q.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${f}/${N}</td><td>${GR(Math.round(f/N*100))}</td><td>${q.items.filter(i=>i.done&&!i.first).length}</td><td>${q.items.filter(i=>i.gaveUp).length}</td><td>${q.items.filter(i=>i.hint).length}</td><td>${mmss(q.secs)}</td><td>${Math.round(q.secs/N)}s</td></tr>`}).join('')}</table></div>`;
-  const wks=Object.keys(wk).sort();if(wks.length)h+=`<h3>Progress by week</h3><div class="tbl"><table><tr><th>Week of</th><th>Quizzes</th><th>Avg 1st-try</th><th>Avg time</th></tr>${wks.map(k=>`<tr><td>${k}</td><td>${wk[k].q}</td><td>${Math.round(wk[k].f/wk[k].q/N*100)}%</td><td>${mmss(Math.round(wk[k].s/wk[k].q))}</td></tr>`).join('')}</table></div>`;
+  if(qs.length)h+=`<h3>Quizzes</h3><div class="tbl"><table><tr><th>Date</th><th>1st try</th><th>Grade</th><th>Fixed</th><th>Skipped</th><th>Hints</th><th>Total time</th><th>Per question</th><th>Level start → top</th></tr>${qs.slice().reverse().map(q=>{const f=q.items.filter(i=>i.first).length,qn=q.items.length;return `<tr><td>${new Date(q.date).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${f}/${qn}</td><td>${GR(Math.round(f/qn*100))}</td><td>${q.items.filter(i=>i.done&&!i.first).length}</td><td>${q.items.filter(i=>i.gaveUp).length}</td><td>${q.items.filter(i=>i.hint).length}</td><td>${mmss(q.secs)}</td><td>${Math.round(q.secs/qn)}s</td><td>${q.startL?q.startL+' → '+q.maxL:'—'}</td></tr>`}).join('')}</table></div>`;
+  const wks=Object.keys(wk).sort();if(wks.length)h+=`<h3>Progress by week</h3><div class="tbl"><table><tr><th>Week of</th><th>Quizzes</th><th>Avg 1st-try</th><th>Avg time</th></tr>${wks.map(k=>`<tr><td>${k}</td><td>${wk[k].q}</td><td>${Math.round(wk[k].f/wk[k].q*100)}%</td><td>${mmss(Math.round(wk[k].s/wk[k].q))}</td></tr>`).join('')}</table></div>`;
   if(recent.length)h+=`<h3>Recent mistakes</h3>${recent.map(it=>`<div class="miss"><div>${esc(it.q)}</div><div>She wrote: ${it.wrong.map(w=>`<b class="b">${esc(w.raw)}</b>`).join(', ')} · answer <b class="g">${esc(it.ans)}</b>${it.done?' · fixed':it.gaveUp?' · skipped':''}</div><div class="meta">${T[it.t].name} (Lesson ${T[it.t].lesson}) · ${it.wrong.map(w=>w.pat).join('; ')} · ${it.secs}s</div></div>`).join('')}`;
   h+=`<div class="row"><button class="btn ghost" id="cp" type="button">Copy report</button><span class="tip" id="cpm"></span></div><textarea id="cpt" hidden readonly></textarea>`;
   $('rep').innerHTML=h;
-  reportText=`Math Climb report (${new Date().toLocaleDateString()})\nQuizzes finished: ${qs.length}${avg!=null?`, average first-try ${avg}%`:''}\n\nSkills (weakest first):\n`+rows.map(t=>`- ${T[t].name} (L${T[t].lesson}): ${pc(st[t])}% first try of ${st[t].n}, avg ${Math.round(st[t].secs/st[t].n)}s; ${topPat(st[t])}`).join('\n')+`\n\nMistake patterns:\n`+pr.map(([k,v])=>`- ${k}: ${v.n}`).join('\n')+`\n\nQuizzes:\n`+qs.map(q=>`- ${q.date.slice(0,10)}: ${q.items.filter(i=>i.first).length}/${N}, ${mmss(q.secs)}`).join('\n');
+  reportText=`Math Climb report (${new Date().toLocaleDateString()})\nQuizzes finished: ${qs.length}${avg!=null?`, average first-try ${avg}%`:''}\n\nSkills (weakest first):\n`+rows.map(t=>`- ${T[t].name} (L${T[t].lesson}): ${pc(st[t])}% first try of ${st[t].n}, avg ${Math.round(st[t].secs/st[t].n)}s; ${topPat(st[t])}`).join('\n')+`\n\nMistake patterns:\n`+pr.map(([k,v])=>`- ${k}: ${v.n}`).join('\n')+`\n\nQuizzes:\n`+qs.map(q=>`- ${q.date.slice(0,10)}: ${q.items.filter(i=>i.first).length}/${q.items.length}, ${mmss(q.secs)}`).join('\n');
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(reportText);$('cpm').textContent='Copied!'}catch(e){const t=$('cpt');t.hidden=false;t.value=reportText;t.select();$('cpm').textContent='Select all and copy.'}}}
 
 /* ---------- confetti ---------- */

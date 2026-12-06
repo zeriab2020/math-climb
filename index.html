@@ -548,7 +548,11 @@ function compact(it){return{t:it.t,num:it.num,L:it.L,q:qText(it.o),ans:ansText(i
 function allItems(){const out=[];for(const q of DB.quizzes)for(const it of q.items)out.push({...it,date:q.date});if(DB.cur)for(const it of DB.cur.items)if(it.o&&(it.done||it.wrong.length))out.push({...compact(it),date:DB.cur.date});return out}
 function typeStats(){const s={};for(const t of ORDER)s[t]={n:0,first:0,secs:0,hints:0,pats:{}};
   for(const it of allItems()){const x=s[it.t];if(!x)continue;x.n++;if(it.first)x.first++;x.secs+=it.secs||0;if(it.hint)x.hints++;for(const w of it.wrong||[])if(w.pat)x.pats[w.pat]=(x.pats[w.pat]||0)+1}return s}
-function newQuiz(){const st=typeStats();DB.level=Math.max(1,(DB.level||1)-1);DB.streak=0;DB.missRun=0;
+const SLOTS30=[['addend'],['change'],['round','r1000'],['shade'],['words'],['clock'],['ruler'],['numline'],['diff'],['mntop','mnmid'],['mf'],['msub'],['m10'],['m21'],['pa','pm'],['addm'],['decs'],['sqrt'],['add4'],['div1'],['sub4'],['eqg'],['divr'],['cal'],['prime'],['cmpf'],['rate'],['m3'],['est'],['rateT']];
+function newQuiz(size){size=size||30;const st=typeStats();DB.level=Math.max(1,(DB.level||1)-1);DB.streak=0;DB.missRun=0;
+  if(size===30){const rate=t=>st[t].n?st[t].first/st[t].n:0.8;const items=SLOTS30.map(sl=>({t:sl.length===1?sl[0]:sl.slice().sort((a,b)=>rate(a)-rate(b)+(Math.random()-.5)*.3)[0]}));
+    items.forEach((it,i)=>Object.assign(it,{num:i+1,o:null,L:0,tries:0,wrong:[],first:false,done:false,secs:0,hint:false,expl:false,skips:0,gaveUp:false}));
+    DB.cur={id:Date.now(),date:new Date().toISOString(),secs:0,order:items.map((_,i)=>i),pos:0,items,startL:DB.level,maxL:DB.level,kind:30};save();return}
   const items=ORDER.map(t=>({t}));
   const w=ORDER.map(t=>{const x=st[t];return x.n?1+4*(1-x.first/x.n):1.5});const used={};
   while(items.length<N){let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(r>w[i]){r-=w[i];i++}const t=ORDER[Math.min(i,ORDER.length-1)];if((used[t]||0)>=2)continue;used[t]=(used[t]||0)+1;items.push({t})}
@@ -569,16 +573,16 @@ function setStars(){$('starN').textContent=DB.stars}
 function showHome(){view='home';stopTick();$('card').hidden=true;$('homeTop').hidden=true;$('home').hidden=false;
   const c=DB.cur,last=DB.quizzes.slice(-5).reverse();
   const doneN=c?c.items.filter(i=>i.done).length:0;
-  let h=`<div class="card hero"><p class="kicker">Today's quiz</p><h2>${N} questions, just like your Saxon lessons and tests</h2>
+  let h=`<div class="card hero"><p class="kicker">Today's quiz</p><h2>${c?c.items.length:30} questions from all your lessons</h2>
   <p class="tip">Word stories, clocks, rulers, big-number adding and subtracting, division with remainders, rates, estimating and more. Get 3 right in a row and the questions climb higher! Take your time — hints and step-by-step help are here if you get stuck.</p>
-  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${c.items.length} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the quiz ›</button>`}</div>
+  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${c.items.length} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the 30-question quiz ›</button><button class="btn ghost" id="go50" type="button">Big quiz: 50 questions</button>`}</div>
   ${c?'<button class="back" id="fresh">Start a brand-new quiz instead</button>':''}</div>`;
   if(last.length){h+=`<div class="card"><h3 class="h3">My last quizzes</h3><div class="hist">${last.map(q=>{const f=q.items.filter(i=>i.first).length,qn=q.items.length;return `<div class="hrow"><span>${new Date(q.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><b>${f} / ${qn}</b><span class="gpill">${GR(Math.round(f/qn*100))}</span><span class="tip">⏱ ${mmss(q.secs)}</span></div>`}).join('')}</div></div>`;
     const st=typeStats(),good=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n>=.85).map(t=>T[t].name),work=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n<.7).map(t=>T[t].name);
     if(good.length||work.length)h+=`<div class="card sw">${good.length?`<p><span class="pill s">Super strong</span> ${good.slice(0,5).join(' · ')}</p>`:''}${work.length?`<p><span class="pill w">Keep practicing</span> ${work.slice(0,5).join(' · ')}</p>`:''}</div>`}
   $('home').innerHTML=h;
-  $('go').onclick=()=>{if(!DB.cur)newQuiz();showQ()};
-  if($('fresh'))$('fresh').onclick=()=>{$('fresh').outerHTML=`<div class="row"><span class="tip">Start over? This quiz's progress so far will be lost.</span><button class="btn ghost" id="yes">Yes, start over</button></div>`;$('yes').onclick=()=>{DB.cur=null;newQuiz();showQ()}};
+  $('go').onclick=()=>{if(!DB.cur)newQuiz(30);showQ()};if($('go50'))$('go50').onclick=()=>{newQuiz(50);showQ()};
+  if($('fresh'))$('fresh').onclick=()=>{$('fresh').outerHTML=`<div class="row"><span class="tip">Start over? This quiz's progress so far will be lost.</span><button class="btn ghost" id="yes">New 30-question quiz</button><button class="btn ghost" id="yes50">New 50-question quiz</button></div>`;$('yes').onclick=()=>{DB.cur=null;newQuiz(30);showQ()};$('yes50').onclick=()=>{DB.cur=null;newQuiz(50);showQ()}};
   renderReport();window.scrollTo(0,0)}
 
 function cur(){const c=DB.cur;return c.items[c.order[c.pos]]}

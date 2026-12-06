@@ -199,7 +199,7 @@ td.wrap{white-space:normal;min-width:16em}
 "use strict";
 /* Math Climb — 35-question quiz modeled on Saxon Math 4 Cumulative Test 9A.
    Hints and explanations only; the answer is never shown to the child. */
-const KEY='mathclimb.quiz.v1', N=50, MAXL=5;
+const KEY='mathclimb.quiz.v1', N=30, MAXL=5;
 const $=id=>document.getElementById(id);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -577,14 +577,14 @@ function showHome(){view='home';stopTick();$('card').hidden=true;$('homeTop').hi
   const doneN=c?c.items.filter(i=>i.done).length:0;
   let h=`<div class="card hero"><p class="kicker">Today's quiz</p><h2>${c?c.items.length:30} questions from all your lessons</h2>
   <p class="tip">Word stories, clocks, rulers, big-number adding and subtracting, division with remainders, rates, estimating and more. Get 3 right in a row and the questions climb higher! Take your time — hints and step-by-step help are here if you get stuck.</p>
-  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${c.items.length} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the 30-question quiz ›</button><button class="btn ghost" id="go50" type="button">Big quiz: 50 questions</button>`}</div>
+  <div class="row">${c?`<button class="btn" id="go">Keep going ›</button><span class="tip">${doneN} of ${c.items.length} done · ⏱ ${mmss(c.secs)}</span>`:`<button class="btn" id="go">Start the 30-question quiz ›</button>`}</div>
   ${c?'<button class="back" id="fresh">Start a brand-new quiz instead</button>':''}</div>`;
   if(last.length){h+=`<div class="card"><h3 class="h3">My last quizzes</h3><div class="hist">${last.map(q=>{const f=q.items.filter(i=>i.first).length,qn=q.items.length;return `<div class="hrow"><span>${new Date(q.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</span><b>${f} / ${qn}</b><span class="gpill">${GR(Math.round(f/qn*100))}</span><span class="tip">⏱ ${mmss(q.secs)}</span></div>`}).join('')}</div></div>`;
     const st=typeStats(),good=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n>=.85).map(t=>T[t].name),work=ORDER.filter(t=>st[t].n>=2&&st[t].first/st[t].n<.7).map(t=>T[t].name);
     if(good.length||work.length)h+=`<div class="card sw">${good.length?`<p><span class="pill s">Super strong</span> ${good.slice(0,5).join(' · ')}</p>`:''}${work.length?`<p><span class="pill w">Keep practicing</span> ${work.slice(0,5).join(' · ')}</p>`:''}</div>`}
   $('home').innerHTML=h;
-  $('go').onclick=()=>{if(!DB.cur)newQuiz(30);showQ()};if($('go50'))$('go50').onclick=()=>{newQuiz(50);showQ()};
-  if($('fresh'))$('fresh').onclick=()=>{$('fresh').outerHTML=`<div class="row"><span class="tip">Start over? This quiz's progress so far will be lost.</span><button class="btn ghost" id="yes">New 30-question quiz</button><button class="btn ghost" id="yes50">New 50-question quiz</button></div>`;$('yes').onclick=()=>{DB.cur=null;newQuiz(30);showQ()};$('yes50').onclick=()=>{DB.cur=null;newQuiz(50);showQ()}};
+  $('go').onclick=()=>{if(!DB.cur)newQuiz(30);showQ()};
+  if($('fresh'))$('fresh').onclick=()=>{$('fresh').outerHTML=`<div class="row"><span class="tip">Start over? This quiz's progress so far will be lost.</span><button class="btn ghost" id="yes">Yes, start a new 30-question quiz</button></div>`;$('yes').onclick=()=>{DB.cur=null;newQuiz(30);showQ()}};
   renderReport();window.scrollTo(0,0)}
 
 function cur(){const c=DB.cur;return c.items[c.order[c.pos]]}
@@ -666,7 +666,7 @@ function renderReport(){const qs=DB.quizzes,st=typeStats(),items=allItems();
   const wks=Object.keys(wk).sort();if(wks.length)h+=`<h3>Progress by week</h3><div class="tbl"><table><tr><th>Week of</th><th>Quizzes</th><th>Avg 1st-try</th><th>Avg time</th></tr>${wks.map(k=>`<tr><td>${k}</td><td>${wk[k].q}</td><td>${Math.round(wk[k].f/wk[k].q*100)}%</td><td>${mmss(Math.round(wk[k].s/wk[k].q))}</td></tr>`).join('')}</table></div>`;
   const allQ=[...(DB.cur?[{date:DB.cur.date,secs:DB.cur.secs,startL:DB.cur.startL,maxL:DB.cur.maxL,live:1,items:DB.cur.items.filter(it=>it.o).map(compact)}]:[]),...qs.slice().reverse()];
   const qdet=q=>{const n=q.live?q.items.length:q.items.length,f=q.items.filter(i=>i.first).length,tot=q.live?DB.cur.items.length:q.items.length,pc=Math.round(f/tot*100),bad=q.items.filter(i=>i.wrong.length||i.gaveUp);
-    return {f,tot,pc,bad,head:`${new Date(q.date).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${q.live?` · in progress (${n} of ${tot} seen)`:''} — Grade <b>${GR(pc)}</b> · ${f}/${tot} first try (${pc}%) · ⏱ ${mmss(q.secs)} · ${bad.length} incorrect`}};
+    return {f,tot,pc,bad,head:`${new Date(q.date).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${q.live?` · in progress (${n} of ${tot} seen)`:''}${q.partial?' · old 50-question quiz, stopped early':''} — Grade <b>${GR(pc)}</b> · ${f}/${tot} first try (${pc}%) · ⏱ ${mmss(q.secs)} · ${bad.length} incorrect`}};
   if(allQ.length)h+=`<h3>Each quiz: incorrect questions, time and grade</h3>${allQ.slice(0,12).map((q,k)=>{const d=qdet(q);return `<details class="qd"${k===0?' open':''}><summary>${d.head}</summary>${d.bad.length?d.bad.map(it=>`<div class="miss"><div><b>#${it.num}</b> ${esc(it.q)}</div><div>She wrote: ${it.wrong.map(w=>`<b class="b">${esc(w.raw)}</b>`).join(', ')} · Answer: <b class="g">${esc(it.ans)}</b></div><div class="meta">${it.done?'Fixed'+(it.expl?' with step help':it.hint?' with a hint':''):it.gaveUp?'Skipped':'Not finished yet'} · ⏱ ${mmss(it.secs||0)} · ${T[it.t].name} (Lesson ${T[it.t].lesson}) · ${[...new Set(it.wrong.map(w=>w.pat))].join('; ')}</div></div>`).join(''):'<p class="tip">No incorrect answers in this quiz! 🎉</p>'}</details>`}).join('')}`;
   h+=`<div class="row"><button class="btn ghost" id="cp" type="button">Copy report</button><span class="tip" id="cpm"></span></div><textarea id="cpt" hidden readonly></textarea>`;
   $('rep').innerHTML=h;
@@ -680,6 +680,8 @@ function burst(n){if(matchMedia('(prefers-reduced-motion: reduce)').matches)retu
 
 $('homeTop').onclick=()=>{save();showHome()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+if(DB.cur&&DB.cur.items.length!==30){const c=DB.cur,seen=c.items.filter(it=>it.o&&(it.done||it.wrong.length));
+  if(seen.length)DB.quizzes.push({id:c.id,date:c.date,secs:c.secs,startL:c.startL,maxL:c.maxL,partial:1,items:seen.map(compact)});DB.cur=null;save()}
 setStars();showHome();
 
 </script>

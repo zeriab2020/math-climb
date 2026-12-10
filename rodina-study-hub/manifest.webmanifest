@@ -1,0 +1,25 @@
+{
+  "name": "Rodina Study Hub",
+  "short_name": "Rodina Hub",
+  "description": "Spelling, math, reading, and Quran practice in one place",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff0f6",
+  "theme_color": "#c2185b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Bee Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff8e8; --card:#fff; --ink:#2d2440; --muted:#837a95; --line:#f1e8d6;
+    --honey:#ffc23d; --honey-d:#e6a312; --honey-l:#fff1c9;
+    --plum:#6b4dff; --plum-d:#5236e0; --plum-l:#efeaff;
+    --rose:#ff6b9a; --rose-d:#e24d7d;
+    --mint:#1fb37f; --mint-l:#e2f8ef; --red:#ef5b5b; --red-l:#fdeaea;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;background:var(--bg)}
+  body{min-height:100vh;background-image:
+    radial-gradient(circle at 0 0, #ffe7a6 0 140px, transparent 141px),
+    radial-gradient(circle at 100% 30%, #ffe0ec 0 120px, transparent 121px),
+    radial-gradient(circle at 15% 100%, #e9e3ff 0 150px, transparent 151px)}
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px 56px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .brand{font-family:'Baloo 2';font-weight:800;font-size:clamp(26px,6vw,36px);line-height:1;color:var(--plum)}
+  .brand span{color:var(--honey-d)}
+  .date{color:var(--muted);font-weight:800;font-size:15px;margin-top:4px}
+  .streak{background:#fff;border-radius:999px;padding:8px 14px;font-weight:900;box-shadow:0 4px 0 var(--line);white-space:nowrap}
+  .card{background:var(--card);border-radius:26px;padding:22px;box-shadow:0 6px 0 var(--line),0 12px 30px rgba(90,60,20,.07);margin-bottom:16px}
+  h2{font-family:'Baloo 2';font-size:24px;margin:0 0 4px;line-height:1.15}
+  .muted{color:var(--muted);font-weight:700;margin:0}
+  .hero{background:linear-gradient(135deg,#7a5cff,#a36bff);color:#fff;position:relative;overflow:hidden}
+  .hero h2{font-size:28px}
+  .hero .muted{color:#e9e2ff}
+  .hero .bee{position:absolute;right:14px;top:6px;font-size:64px;transform:rotate(12deg)}
+  .steps{display:grid;gap:12px;margin-top:18px}
+  .step{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border:none;border-radius:20px;padding:14px 16px;font:inherit;text-align:left;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.12);transition:transform .05s}
+  .step:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .step .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;flex:none}
+  .step .t{font-weight:900;font-size:19px}
+  .step .d{color:var(--muted);font-weight:700;font-size:14px}
+  .step .ck{margin-left:auto;font-size:26px;flex:none}
+  .step.main{background:var(--honey);box-shadow:0 5px 0 var(--honey-d)}
+  .step.main .d{color:#7a5300}
+  .ic.s1{background:var(--plum-l)} .ic.s2{background:#ffe3ee} .ic.s3{background:#fff}
+  .hive{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+  .cell{width:22px;height:25px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#eee6d4}
+  .cell.learn{background:#ffb37a} .cell.gold{background:var(--honey)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-weight:800;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:13px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);margin-right:5px;vertical-align:-1px}
+  details summary{cursor:pointer;font-weight:900;color:var(--muted);list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  .settings{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .toggle{display:flex;align-items:center;gap:8px;font-weight:800}
+  .toggle input{width:20px;height:20px;accent-color:var(--plum)}
+  select{font:700 15px 'Nunito';padding:8px;border-radius:12px;border:3px solid var(--line);max-width:100%;background:#fff}
+  .btn{border:none;border-radius:18px;padding:14px 22px;font:900 18px 'Nunito';cursor:pointer;color:#fff;background:var(--plum);box-shadow:0 5px 0 var(--plum-d);transition:transform .05s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--plum-d)}
+  .btn.honey{background:var(--honey);color:var(--ink);box-shadow:0 5px 0 var(--honey-d)}
+  .btn.rose{background:var(--rose);box-shadow:0 5px 0 var(--rose-d)}
+  .btn.ghost{background:#fff;color:var(--plum);box-shadow:0 5px 0 var(--line);border:3px solid var(--line)}
+  .btn.big{width:100%;font-size:21px;padding:17px}
+  .btn.sm{font-size:15px;padding:10px 14px;border-radius:14px}
+  .center{text-align:center}
+  .hidden{display:none !important}
+  .back{background:none;border:none;font:900 16px 'Nunito';color:var(--muted);cursor:pointer;padding:6px 0;margin-bottom:8px}
+  .progress{height:14px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--honey),var(--rose));width:0;transition:width .3s}
+  .mode{display:flex;justify-content:space-between;font-weight:900;color:var(--muted)}
+  .speak{display:flex;justify-content:center;margin:18px 0 8px}
+  .speaker{width:120px;height:120px;border-radius:50%;border:none;background:var(--honey);box-shadow:0 7px 0 var(--honey-d);cursor:pointer;font-size:54px}
+  .speaker:active{transform:translateY(4px);box-shadow:0 3px 0 var(--honey-d)}
+  .speaker.talking{animation:pulse .9s infinite}
+  @keyframes pulse{50%{transform:scale(1.06)}}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+  .hint{color:var(--muted);font-weight:900;text-align:center;min-height:22px;letter-spacing:.3em;margin-bottom:8px}
+  input.answer{width:100%;font:900 34px 'Nunito';text-align:center;padding:14px;border:4px solid var(--line);border-radius:20px;outline:none;color:var(--ink);letter-spacing:.04em;background:#fff}
+  input.answer:focus{border-color:var(--plum)}
+  input.answer.right{border-color:var(--mint);background:var(--mint-l)}
+  input.answer.wrong{border-color:var(--red);background:var(--red-l)}
+  .feedback{min-height:70px;text-align:center;margin-top:14px}
+  .fb{font-family:'Baloo 2';font-size:27px;font-weight:800}
+  .fb.good{color:var(--mint)} .fb.bad{color:var(--red)} .fb.plum{color:var(--plum)}
+  .correct-word{font:900 34px 'Nunito';letter-spacing:.08em;margin:4px 0}
+  .correct-word .x{color:var(--red);text-decoration:underline wavy}
+  .listen{text-align:center;font-weight:900;font-size:20px;color:var(--muted);margin:2px 0 10px;min-height:28px}
+  .listen.go{color:var(--plum)}
+  .flashcard{perspective:900px;margin:14px auto 6px;max-width:440px}
+  .fc-inner{position:relative;height:170px;transition:transform .5s;transform-style:preserve-3d}
+  .flashcard.hidden-word .fc-inner{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;border-radius:24px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:10px}
+  .fc-front{background:#fff;border:5px solid var(--honey);box-shadow:0 7px 0 var(--honey-d)}
+  .fc-back{background:repeating-linear-gradient(45deg,var(--plum),var(--plum) 14px,#7d63ff 14px,#7d63ff 28px);transform:rotateY(180deg);box-shadow:0 7px 0 var(--plum-d);color:#fff;font-size:64px}
+  .fc-word{font:900 clamp(38px,11vw,60px) 'Nunito';letter-spacing:.06em;color:var(--ink);text-align:center;word-break:break-word}
+  .fc-front.right{border-color:var(--mint);box-shadow:0 7px 0 #158a61}
+  .fc-front.wrong{border-color:var(--red);box-shadow:0 7px 0 #c64545}
+  .trk-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+  .trk-tab{border:3px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:900 15px 'Nunito';cursor:pointer;color:var(--ink)}
+  .trk-tab.on{background:var(--plum);border-color:var(--plum);color:#fff}
+  .trk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;margin:6px 0;cursor:pointer;font-weight:800}
+  .trk-row .w{font-size:19px;font-weight:900}
+  .trk-row .meta{color:var(--muted);font-size:13px;text-align:right}
+  .trk-row.done{background:var(--mint-l)} .trk-row.learn{background:#fff0e3} .trk-row.new{background:#f6f2ea}
+  .trk-group{font-weight:900;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+  .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0}
+  .tile{min-width:44px;height:54px;padding:0 6px;border-radius:12px;background:var(--honey-l);border:3px solid var(--honey);display:grid;place-items:center;font:900 30px 'Nunito';color:var(--ink);animation:pop .35s both}
+  .tile.x{background:var(--red-l);border-color:var(--red);color:var(--red)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:14px}
+  .word{background:var(--plum-l);border:none;border-radius:16px;padding:14px 10px;font:900 20px 'Nunito';color:var(--ink);cursor:pointer}
+  .word.playing{background:var(--honey)}
+  .big-emoji{font-size:72px;line-height:1}
+  .stars{font-size:36px;margin:6px 0}
+  .miss{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--red-l);border-radius:14px;padding:10px 14px;margin:6px 0;font-weight:900;font-size:19px;cursor:pointer;text-align:left}
+  .miss s{color:var(--muted);font-size:15px}
+  .history .day{border-top:2px dashed var(--line);padding:10px 0;font-weight:700}
+  .history .day b{display:block}
+  .confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+  .warn{background:#fff3cd;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section id="home">
+  <div class="top">
+    <div><div class="brand">🐝 Spelling <span>Bee</span></div><div class="date" id="today"></div></div>
+    <div class="streak" id="streak">🔥 0</div>
+  </div>
+  <div id="noVoice" class="warn hidden">This browser can't read words aloud. Try Chrome, Safari or Edge.</div>
+
+  <div class="card hero">
+    <div class="bee">🐝</div>
+    <h2>Today's spelling</h2>
+    <p class="muted" id="heroMsg">New words every day. Let's go!</p>
+    <div class="steps">
+      <button class="step" id="goStudy"><div class="ic s1">👂</div><div><div class="t">1. Listen</div><div class="d">Hear all the words</div></div><div class="ck" id="ck1"></div></button>
+      <button class="step" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">2. Flashcards</div><div class="d">Look, say, write, then spell from memory</div></div><div class="ck" id="ck2"></div></button>
+      <button class="step main" id="goTest"><div class="ic s3">📝</div><div><div class="t">3. Big Spelling Test</div><div class="d" id="testDesc">Words you haven't gotten right yet. No hints!</div></div><div class="ck" id="ck3"></div></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🍯 My Honeycomb</h2>
+    <p class="muted">Every word you spell right turns gold, and it won't come back.</p>
+    <div class="hive" id="hive"></div>
+    <div class="legend"><span><i style="background:var(--honey)"></i>Got it</span><span><i style="background:#ffb37a"></i>Still learning</span><span><i style="background:#eee6d4"></i>Not yet</span></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>⚙️ Settings &amp; parent corner</summary>
+      <div class="settings">
+        <label class="toggle"><input type="checkbox" id="slow"> Speak slowly</label>
+        <label class="toggle"><input type="checkbox" id="autoSentence" checked> Read a sentence too</label>
+        <select id="voiceSel" aria-label="Voice"></select>
+      </div>
+      <button class="btn big" id="goTracker" type="button" style="margin-top:14px">📋 Word tracker</button>
+      <div class="history" id="history" style="margin-top:14px"></div>
+      <p class="muted" style="font-size:13px;margin-top:10px">Progress is saved on this device. Words come from lessons 51–55. The Big Test has all the words and remembers where she stopped. Words she has spelled correctly (in flashcards on the first try, or in the test) are skipped from then on.</p>
+    </details>
+  </div>
+</section>
+
+<!-- STUDY -->
+<section id="study" class="hidden">
+  <button class="back" data-home>← Home</button>
+  <div class="card">
+    <h2>👂 Listen to the words</h2>
+    <p class="muted">Tap a word to hear it. Or play them all.</p>
+    <div style="margin-top:14px"><button class="btn honey big" id="playAll">▶ Play all words</button></div>
+    <div class="words" id="studyWords"></div>
+  </div>
+  <button class="btn big" id="studyDone">I'm ready for flashcards ➜</button>
+</section>
+
+<!-- QUIZ (practice + fix-it) -->
+<section id="quiz" class="hidden">
+  <button class="back" id="quizBack">← Home</button>
+  <div class="card">
+    <div class="mode"><span id="qMode">🎯 Practice</span><span id="qStars">⭐ 0</span></div>
+    <div class="progress"><div id="qBar"></div></div>
+    <div class="speak"><button class="speaker" id="sayBtn" aria-label="Hear the word">🔊</button></div>
+    <div class="row">
+      <button class="btn ghost sm" id="sentBtn">💬 Sentence</button>
+      <button class="btn ghost sm" id="slowBtn">🐢 Slow</button>
+      <button class="btn ghost sm" id="hintBtn">💡 Hint</button>
+    </div>
+    <div class="listen" id="qStatus"></div>
+    <div class="hint" id="hint"></div>
+    <form id="qForm" autocomplete="off">
+      <input class="answer" id="qAnswer" type="text" placeholder="type here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div style="margin-top:14px"><button type="submit" class="btn big" id="checkBtn">Check ✓</button></div>
+    </form>
+    <div class="feedback" id="qFeedback"></div>
+    <button class="btn honey big hidden" id="readyBtn">🙈 Hide it, I'm ready to spell!</button>
+    <button class="btn rose big hidden" id="nextBtn">Next word ➜</button>
+  </div>
+</section>
+
+<!-- TRACKER (parent) -->
+<section id="tracker" class="hidden">
+  <button class="back" data-home>← Home</button>
+  <div class="card">
+    <h2>📋 Word tracker</h2>
+    <p class="muted" id="trkSummary"></p>
+    <div class="progress"><div id="trkBar"></div></div>
+    <div class="trk-tabs" id="trkTabs"></div>
+    <div id="trkList"></div>
+  </div>
+</section>
+
+<!-- FLASHCARDS -->
+<section id="flash" class="hidden">
+  <button class="back" data-home>← Home</button>
+  <div class="card">
+    <div class="mode"><span id="fMode">🃏 Flashcards</span><span id="fStars">⭐ 0</span></div>
+    <div class="progress"><div id="fBar"></div></div>
+    <div class="flashcard" id="fCard"><div class="fc-inner">
+      <div class="fc-face fc-front" id="fFront"><div class="fc-word" id="fWord"></div></div>
+      <div class="fc-face fc-back">🙈</div>
+    </div></div>
+    <div class="listen" id="fStatus"></div>
+    <div class="row">
+      <button class="btn ghost sm" id="fSay" type="button">🔊 Hear it</button>
+      <button class="btn ghost sm" id="fSent" type="button">💬 Sentence</button>
+    </div>
+    <button class="btn honey big" id="fHide" type="button">🙈 I said it and wrote it. Hide it!</button>
+    <form id="fForm" autocomplete="off" class="hidden">
+      <input class="answer" id="fAnswer" type="text" placeholder="spell it here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div style="margin-top:14px"><button type="submit" class="btn big">Check ✓</button></div>
+    </form>
+    <div class="feedback" id="fFeedback"></div>
+    <button class="btn rose big hidden" id="fNext" type="button">Next card ➜</button>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="test" class="hidden">
+  <button class="back" id="testBack">← Home</button>
+  <div class="card">
+    <div class="mode"><span>📝 Spelling Test</span><span></span></div>
+    <div class="progress"><div id="tBar"></div></div>
+    <div class="speak"><button class="speaker" id="tSayBtn" aria-label="Hear the word">🔊</button></div>
+    <div class="row"><button class="btn ghost sm" id="tSentBtn">💬 Sentence</button></div>
+    <div class="listen" id="tStatus"></div>
+    <form id="tForm" autocomplete="off">
+      <input class="answer" id="tAnswer" type="text" placeholder="type here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <div style="margin-top:14px"><button type="submit" class="btn honey big">Next ➜</button></div>
+    </form>
+    <p class="muted center" style="margin-top:12px">You'll see how you did at the end.</p>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<section id="results" class="hidden">
+  <div class="card center">
+    <div class="big-emoji" id="rIcon"></div>
+    <div class="stars" id="rStars"></div>
+    <div class="fb plum" id="rMsg"></div>
+    <div id="rMissWrap" style="margin-top:14px">
+      <p class="muted" id="rMissTitle" style="text-align:left;margin-bottom:6px">Words to fix (tap to hear):</p>
+      <div id="rMiss"></div>
+    </div>
+    <div style="display:grid;gap:12px;margin-top:18px">
+      <button class="btn rose big" id="fixBtn">✏️ Fix my mistakes</button>
+      <button class="btn ghost big" data-home>Home</button>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+const LISTS = [
+  { id:"51-55", title:"Lessons 51–55", on:true, words:[
+    ["barred", "The gate was barred shut."],
+    ["basement", "We store old toys in the basement."],
+    ["choicest", "She picked the choicest apples from the basket."],
+    ["cloudiest", "Today is the cloudiest day of the week."],
+    ["consignment", "A consignment of books arrived at the store."],
+    ["contracted", "The wet sweater contracted and got smaller."],
+    ["detract", "A messy cover can detract from a good book."],
+    ["drain", "The water went down the drain."],
+    ["earlier", "I woke up earlier than my brother."],
+    ["forceful", "He gave the door a forceful push."],
+    ["gain", "Puppies gain weight as they grow."],
+    ["hasn't", "She hasn't finished her lunch."],
+    ["he's", "He's my little brother."],
+    ["investment", "A savings account is a good investment."],
+    ["investments", "Grandpa talked about his investments."],
+    ["it's", "It's cold outside today."],
+    ["luckily", "Luckily, I found my lost shoe."],
+    ["mothering", "The cat is mothering her kittens."],
+    ["questionable", "That answer is questionable."],
+    ["rain", "The rain kept us inside."],
+    ["refreshment", "Lemonade is a cool refreshment."],
+    ["resigned", "The coach resigned from his job."],
+    ["safest", "Holding hands is the safest way to cross."],
+    ["sale", "The store is having a big sale."],
+    ["shouldn't", "You shouldn't run in the hall."],
+    ["signal", "The coach gave the signal to start."],
+    ["sources", "We used two sources for our report."],
+    ["sprain", "She has a sprain in her ankle."],
+    ["stain", "There is a juice stain on my shirt."],
+    ["stained", "The grass stained my pants."],
+    ["strangeness", "The strangeness of the noise scared us."],
+    ["taken", "Has anyone taken my pencil?"],
+    ["unconfirmed", "The news is still unconfirmed."],
+    ["unmistakable", "Her laugh is unmistakable."],
+    ["wasn't", "It wasn't my turn yet."],
+    ["you'll", "You'll love this book."]
+  ]}
+];
+const LIST_ID="51-55";
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const norm = t => t.trim().replace(/[‘’ʼ`´]/g,"'").replace(/\s+/g,' ').toLowerCase();
+const spellOut = w => w.split('').map(c=>c==="'"?'apostrophe':c).join(', ');
+function shuffle(a, rnd=Math.random){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function seeded(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const DAILY = 20;
+
+/* all unique words */
+const ALL = []; const BY = {};
+LISTS.forEach(l=>l.words.forEach(([w,s])=>{ if(!BY[w]){ BY[w]={w,s}; ALL.push(BY[w]); } }));
+const BASE_ORDER = shuffle(ALL.map(x=>x.w), seeded(5660));
+
+/* dates */
+function dayKey(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+const TODAY = dayKey();
+function dayNum(k){ const [y,m,d]=k.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); }
+
+/* ---------- saved progress ---------- */
+const KEY='sb2_state';
+let state = {days:{}, words:{}};
+let canSave = true;
+try{ const raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw); }catch(e){ canSave=false; }
+state.days ||= {}; state.words ||= {};
+if(state.listId!==LIST_ID){ delete state.flash; delete state.test; state.flashDone={1:false,2:false}; state.listId=LIST_ID; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function ws(w){ return state.words[w] ||= {tested:0, right:0, gold:false, needs:false, last:0}; }
+
+/* ---------- pick today's words ---------- */
+function pickToday(){
+  if(state.days[TODAY] && state.days[TODAY].words && state.days[TODAY].words.every(w=>BY[w])) return state.days[TODAY];
+  const n = dayNum(TODAY);
+  let pick = [];
+  if(canSave){
+    const recent = new Set(); // yesterday's words, to avoid exact repeats
+    Object.keys(state.days).sort().slice(-1).forEach(k=>state.days[k].words.forEach(w=>recent.add(w)));
+    const need = BASE_ORDER.filter(w=>ws(w).needs);
+    if(need.length){ shuffle(need, seeded(n)); state.days[TODAY]={words:need, tricky:true, studied:false, practiced:false, tested:false, missed:[]}; save(); return state.days[TODAY]; }
+    const fresh = BASE_ORDER.filter(w=>!ws(w).tested && !pick.includes(w));
+    pick.push(...fresh.slice(0, DAILY-pick.length));
+    if(pick.length<DAILY){
+      const rest = BASE_ORDER.filter(w=>!pick.includes(w))
+        .sort((a,b)=> (ws(a).gold-ws(b).gold) || (recent.has(a)-recent.has(b)) || (ws(a).last-ws(b).last));
+      pick.push(...rest.slice(0, DAILY-pick.length));
+    }
+  } else {
+    // no storage: rotate through the list by date
+    const start = (n*DAILY) % BASE_ORDER.length;
+    for(let i=0;i<DAILY;i++) pick.push(BASE_ORDER[(start+i)%BASE_ORDER.length]);
+  }
+  shuffle(pick, seeded(n));
+  state.days[TODAY] = {words:pick, studied:false, practiced:false, tested:false, missed:[]};
+  save();
+  return state.days[TODAY];
+}
+const today = pickToday();
+const todayItems = () => today.words.map(w=>BY[w]);
+
+/* ---------- voice ---------- */
+const synth = window.speechSynthesis;
+let voices=[], voice=null;
+function loadPref(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v);}catch(e){return d;} }
+function savePref(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function pickVoices(){
+  if(!synth){ $('noVoice').classList.remove('hidden'); return; }
+  voices = synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const sel=$('voiceSel'); sel.innerHTML='';
+  if(!voices.length){ sel.classList.add('hidden'); return; }
+  sel.classList.remove('hidden');
+  voices.forEach((v,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent='🗣 '+v.name.replace(/Microsoft |Google /,'')+' ('+v.lang+')'; sel.appendChild(o); });
+  const prefer=['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Ava','Allison','Karen','Microsoft Zira'];
+  let i=voices.findIndex(v=>v.name===loadPref('sb_voice',null));
+  if(i<0) i=voices.findIndex(v=>prefer.some(p=>v.name.includes(p)));
+  if(i<0) i=voices.findIndex(v=>v.lang==='en-US');
+  if(i<0) i=0;
+  sel.value=i; voice=voices[i];
+}
+$('voiceSel').onchange=e=>{ voice=voices[+e.target.value]; savePref('sb_voice',voice.name); speak(["Hello! Let's practice spelling."]); };
+$('slow').checked = loadPref('sb_slow', false);
+$('autoSentence').checked = loadPref('sb_sent', true);
+$('slow').onchange=e=>savePref('sb_slow',e.target.checked);
+$('autoSentence').onchange=e=>savePref('sb_sent',e.target.checked);
+if(synth){ pickVoices(); synth.onvoiceschanged=pickVoices; } else $('noVoice').classList.remove('hidden');
+
+function speak(parts, slow, onDone){
+  if(!synth){ onDone && onDone(); return; }
+  synth.cancel();
+  const rate = (slow || $('slow').checked) ? 0.62 : 0.88;
+  document.querySelectorAll('.speaker').forEach(b=>b.classList.add('talking'));
+  parts.forEach((t,i)=>{
+    const u=new SpeechSynthesisUtterance(t);
+    if(voice) u.voice=voice; u.lang=voice?voice.lang:'en-US'; u.rate=rate; u.pitch=1.05;
+    if(i===parts.length-1) u.onend=u.onerror=()=>{ document.querySelectorAll('.speaker').forEach(b=>b.classList.remove('talking')); onDone && onDone(); };
+    synth.speak(u);
+  });
+}
+function sayItem(it, slow, onDone){
+  const parts = $('autoSentence').checked ? [`Your word is: ${it.w}.`, it.s, `Spell: ${it.w}.`] : [`Your word is: ${it.w}.`, `Spell: ${it.w}.`];
+  speak(parts, slow, onDone);
+}
+/* say the word first, then let her type */
+let promptToken=0;
+function promptWord(it, input, status, slow){
+  const my=++promptToken;
+  input.disabled=true; input.value='';
+  status.innerHTML='🎧 Listen to your word…'; status.className='listen';
+  let opened=false;
+  const open=()=>{ if(opened || my!==promptToken) return; opened=true; input.disabled=false; input.focus();
+    status.innerHTML='✏️ Now spell it!'; status.className='listen go'; };
+  sayItem(it, slow, open);
+  setTimeout(open, synth ? 12000 : 0);
+}
+
+/* sound effects */
+let actx;
+function tone(fs,type='sine',dur=.12){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  fs.forEach((f,i)=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=type; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+  const t=actx.currentTime+i*dur; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.6); o.start(t); o.stop(t+dur*1.8); }); }catch(e){} }
+const ding=()=>tone([660,880,1320],'triangle',.1), buzz=()=>tone([220,180],'sawtooth',.16);
+function confetti(){ const em=['🎉','⭐','✨','🐝','💖','🍯']; for(let k=0;k<14;k++){ const d=document.createElement('div'); d.className='confetti'; d.textContent=em[k%em.length]; d.style.left=Math.random()*100+'vw'; d.style.animationDelay=Math.random()*.4+'s'; document.body.appendChild(d); setTimeout(()=>d.remove(),2200);} }
+
+/* ---------- screens ---------- */
+const SCREENS=['home','study','quiz','test','results','flash','tracker'];
+function show(id){ if(synth) synth.cancel(); SCREENS.forEach(s=>$(s).classList.toggle('hidden', s!==id)); window.scrollTo(0,0); if(id==='home') renderHome(); }
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>show('home'));
+
+function streak(){
+  let n=0, d=new Date();
+  const done=k=>{ const x=state.days[k]||{}; return x.tested||x.practiced; };
+  if(!done(dayKey(d))) d.setDate(d.getDate()-1);
+  while(done(dayKey(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+/* ---------- word tracker ---------- */
+const LIST_OF={}; LISTS.forEach(l=>l.words.forEach(([w])=>{ LIST_OF[w] ||= l.title; }));
+let trkTab='done';
+function wordStatus(w){ const s=state.words[w]; return s&&s.gold ? 'done' : s&&(s.tried||s.tested||s.miss) ? 'learn' : 'new'; }
+function prettyDate(k){ if(!k) return ''; const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}); }
+$('goTracker').onclick=()=>{ show('tracker'); renderTracker(); };
+function renderTracker(){
+  const groups={done:[],learn:[],new:[]};
+  BASE_ORDER.forEach(w=>groups[wordStatus(w)].push(w));
+  const total=BASE_ORDER.length;
+  $('trkSummary').textContent=`Done: ${groups.done.length} of ${total} words · Still learning: ${groups.learn.length} · Not tried yet: ${groups.new.length}`;
+  $('trkBar').style.width=(groups.done.length/total*100)+'%';
+  const tabs=[['done','✅ Done',groups.done.length],['learn','🔁 Still learning',groups.learn.length],['new','⬜ Not yet',groups.new.length]];
+  $('trkTabs').innerHTML=tabs.map(([k,l,n])=>`<button class="trk-tab${trkTab===k?' on':''}" data-k="${k}">${l} (${n})</button>`).join('');
+  $('trkTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ trkTab=b.dataset.k; renderTracker(); });
+  let words=groups[trkTab].slice();
+  if(trkTab==='done') words.sort((a,b)=>(state.words[b].doneAt||'').localeCompare(state.words[a].doneAt||'')||a.localeCompare(b));
+  else words.sort((a,b)=>LIST_OF[a].localeCompare(LIST_OF[b])||a.localeCompare(b));
+  let html='', lastGroup='';
+  words.forEach(w=>{
+    const s=state.words[w]||{};
+    const group = trkTab==='done' ? (s.doneAt?prettyDate(s.doneAt):'Earlier') : LIST_OF[w];
+    if(group!==lastGroup){ html+=`<div class="trk-group">${esc(group)}</div>`; lastGroup=group; }
+    const meta = trkTab==='done' ? `${s.how?'in '+esc(s.how):''}${s.miss?` · missed ${s.miss}× before`:''}`
+      : trkTab==='learn' ? `missed ${s.miss||1}×${s.lastMiss?` · last wrote “${esc(s.lastMiss)}”`:''}` : '';
+    html+=`<div class="trk-row ${trkTab}" data-w="${esc(w)}"><span class="w">${esc(w)}</span><span class="meta">${meta}</span></div>`;
+  });
+  $('trkList').innerHTML = html || `<p class="muted" style="margin-top:10px">No words here yet.</p>`;
+  $('trkList').querySelectorAll('.trk-row').forEach(r=>r.onclick=()=>{ const w=r.dataset.w; speak([w, spellOut(w), w], true); });
+}
+function renderHome(){
+  $('today').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+  $('streak').textContent = '🔥 ' + streak() + (streak()===1?' day':' days');
+  const pd=partsDone();
+  $('ck1').textContent = today.studied?'✅':'';
+  $('ck2').textContent = ONLY_PART ? (pd[ONLY_PART]?'✅':'') : pd[1]&&pd[2] ? '✅' : pd[1] ? '🌓' : '';
+  $('ck3').textContent = today.tested?'✅':'';
+  const fp = state.flash && state.flash.part && (!ONLY_PART || state.flash.part===ONLY_PART) && state.flash.queue && state.flash.queue.length;
+  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Part ${ONLY_PART}: keep going from where you stopped!` : `Part ${ONLY_PART}: look, say, write, then spell`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
+    : !pd[1] ? "Part 1: half of the words. Part 2 later!" : !pd[2] ? "Part 2: the other half of the words" : "Both parts done! Tap to start again";
+  const tp = state.test && state.test.idx>0 && state.test.idx<state.test.order.length;
+  $('testDesc').textContent = tp ? "Keep going from where you stopped!" : "Words you haven't gotten right yet. No hints!";
+  $('heroMsg').textContent = today.tricky && !today.tested ? "Today: practice your tricky words from the test!" : today.tested ? "You finished today's test! Come back tomorrow for new words." :
+    !ONLY_PART && pd[1]&&!pd[2] ? "Part 1 done! Do Part 2 of the flashcards later." : today.practiced ? "Great flashcards! Now try the Big Test." : today.studied ? "Nice listening! Time to practice." : "New words every day. Let's go!";
+  $('hive').innerHTML = BASE_ORDER.map(w=>{ const s=state.words[w]; return `<div class="cell ${s&&s.gold?'gold':s&&s.tested?'learn':''}"></div>`; }).join('');
+  const days=Object.keys(state.days).sort().reverse().filter(k=>state.days[k].tested).slice(0,7);
+  $('history').innerHTML = days.length ? '<b>Recent tests</b>' + days.map(k=>{ const d=state.days[k];
+    return `<div class="day"><b>${k}</b>${d.missed.length? 'Missed: '+d.missed.map(esc).join(', ') : 'No mistakes 🎉'}</div>`; }).join('') : '';
+}
+
+/* ---------- 1. study ---------- */
+$('goStudy').onclick=()=>{ show('study'); renderStudy(); };
+function renderStudy(){
+  $('studyWords').innerHTML='';
+  allDeck().forEach(it=>{ const b=document.createElement('button'); b.className='word'; b.textContent=it.w;
+    b.onclick=()=>{ playingAll=false; mark(b); speak([it.w, it.s]); }; $('studyWords').appendChild(b); });
+}
+function mark(b){ document.querySelectorAll('.word').forEach(x=>x.classList.toggle('playing', x===b)); }
+let playingAll=false;
+$('playAll').onclick=()=>{
+  const btns=[...document.querySelectorAll('.word')], items=btns.map(b=>BY[b.textContent]);
+  playingAll=true; let i=0;
+  const next=()=>{ if(!playingAll || i>=items.length){ mark(null); playingAll=false; return; }
+    mark(btns[i]); btns[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+    const it=items[i++]; speak([it.w, it.s], false, ()=>setTimeout(next, 700)); };
+  next();
+};
+$('studyDone').onclick=()=>{ playingAll=false; today.studied=true; save(); goFlash(); };
+
+/* ---------- 2. practice (and fix-it) ---------- */
+let q=[], qi=0, qStars=0, qMissed=[], qTried=new Set(), answered=false, respell=false, hintLvl=0, qKind='practice';
+function deckOf(words){
+  const tricky=shuffle(words.filter(w=>(state.words[w]||{}).needs)).map(w=>BY[w]);
+  const rest=shuffle(words.filter(w=>!(state.words[w]||{}).needs)).map(w=>BY[w]);
+  return tricky.concat(rest);
+}
+const known = w => !!(state.words[w]||{}).gold;   // spelled right before: skip it
+function allDeck(){ const left=BASE_ORDER.filter(w=>!known(w)); return deckOf(left.length?left:BASE_ORDER); }
+/* the words are split into two fixed halves: Part 1 now, Part 2 later */
+const HALF=Math.ceil(BASE_ORDER.length/2);
+const PARTS={1:BASE_ORDER.slice(0,HALF), 2:BASE_ORDER.slice(HALF)};
+let fPart=1;
+const ONLY_PART=2;   // flashcards use only this part for now (null = Part 1 then Part 2)
+function partsDone(){ return state.flashDone ||= {1:false,2:false}; }
+const leftIn = p => PARTS[p].filter(w=>!known(w));
+function nextPart(){
+  const d=partsDone();
+  for(const p of [1,2]) if(!leftIn(p).length) d[p]=true;
+  if(d[1]&&d[2]){ if(!leftIn(1).length && !leftIn(2).length) return 0; d[1]=!leftIn(1).length; d[2]=!leftIn(2).length; }
+  save(); return d[1]?2:1;
+}
+function allLearned(){
+  show('results');
+  $('rIcon').textContent='🏆'; $('rStars').textContent='⭐⭐⭐⭐⭐';
+  $('rMsg').textContent="Wow! You spelled every word right. You know them all!"; confetti();
+  speak(["Wow! You spelled every word right. You know them all!"]);
+  $('rMissWrap').classList.add('hidden');
+  $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='📝 Take the Big Test'; $('fixBtn').onclick=()=>startTest();
+}
+function goFlash(){
+  if(ONLY_PART && state.flash && state.flash.part!==ONLY_PART){ delete state.flash; save(); }
+  const st=state.flash;
+  if(st && !st.part){ delete state.flash; save(); }
+  if(state.flash && st.queue && st.queue.every(w=>BY[w])){ st.queue=st.queue.filter(w=>!known(w)); if(st.queue.length) resumeFlash(st); else { partsDone()[st.part]=true; delete state.flash; save(); goFlash(); } }
+  else if(ONLY_PART){ fPart=ONLY_PART; const left=leftIn(fPart); if(!left.length){ allLearned(); return; } startFlash(deckOf(left), 'daily', true); }
+  else { fPart=nextPart(); if(!fPart){ allLearned(); return; } startFlash(deckOf(leftIn(fPart)), 'daily', true); }
+}
+$('goPractice').onclick=goFlash;
+
+/* ---------- flashcards: look, say, write, cover, spell ---------- */
+let fq=[], fCur=null, fTotal=0, fDone=0, fStarsN=0, fWrong=[], fKind='daily', fStage='', fMissedNow=false;
+const REPEAT_GAP=3;   // a wrong word comes back after this many other cards
+function startFlash(items, kind, keepOrder){
+  fq=keepOrder? items.slice() : shuffle(items.slice()); fTotal=items.length; fDone=0; fStarsN=0; fWrong=[]; fKind=kind;
+  $('fMode').textContent = kind==='fix' ? '✏️ Fix my mistakes' : '🃏 Flashcards · Part '+fPart;
+  show('flash'); fShow();
+}
+function resumeFlash(st){
+  fq=st.queue.map(w=>BY[w]); fTotal=st.total; fDone=st.done; fStarsN=st.stars; fWrong=st.wrong.map(w=>BY[w]); fKind='daily'; fPart=st.part||1;
+  $('fMode').textContent='🃏 Flashcards · Part '+fPart;
+  show('flash'); fShow();
+}
+function saveFlash(){
+  if(fKind!=='daily') return;
+  const queue=(fStage==='checked' ? [] : [fCur]).concat(fq).filter(Boolean);
+  if(!queue.length){ delete state.flash; save(); return; }
+  state.flash={part:fPart, queue:queue.map(x=>x.w), total:fTotal, done:fDone, stars:fStarsN, wrong:fWrong.map(x=>x.w)}; save();
+}
+function fShow(){
+  fCur=fq.shift(); fStage='show'; fMissedNow=false;
+  $('fBar').style.width=(fDone/fTotal*100)+'%'; $('fStars').textContent='⭐ '+fStarsN;
+  $('fWord').textContent=fCur.w; $('fFront').className='fc-face fc-front';
+  $('fCard').classList.remove('hidden-word');
+  $('fHide').classList.remove('hidden'); $('fForm').classList.add('hidden'); $('fNext').classList.add('hidden');
+  $('fFeedback').innerHTML='';
+  $('fStatus').innerHTML='👀 Look at the word. Say it out loud and write it down.'; $('fStatus').className='listen go';
+  const parts=[`Your word is: ${fCur.w}.`];
+  if($('autoSentence').checked) parts.push(fCur.s);
+  parts.push(`Say it, and write it down: ${fCur.w}.`, spellOut(fCur.w));
+  speak(parts, false);
+  $('fHide').focus();
+}
+$('fSay').onclick=()=>speak([fCur.w]);
+$('fSent').onclick=()=>speak([fCur.s]);
+$('fHide').onclick=()=>{
+  fStage='recall';
+  $('fCard').classList.add('hidden-word');
+  $('fHide').classList.add('hidden'); $('fForm').classList.remove('hidden');
+  $('fAnswer').value=''; $('fAnswer').className='answer'; $('fAnswer').disabled=false;
+  $('fStatus').innerHTML='✏️ Now spell it from memory!';
+  speak([`Now spell: ${fCur.w}.`]);
+  setTimeout(()=>$('fAnswer').focus(),60);
+};
+$('fForm').onsubmit=e=>{
+  e.preventDefault();
+  if(fStage!=='recall') return;
+  const typed=$('fAnswer').value; if(!typed.trim()){ $('fAnswer').focus(); return; }
+  fStage='checked'; $('fAnswer').disabled=true;
+  $('fCard').classList.remove('hidden-word'); $('fForm').classList.add('hidden');
+  if(norm(typed)===norm(fCur.w)){
+    ding(); confetti(); fDone++; fStarsN++;
+    if(!fWrong.includes(fCur)){ const st=ws(fCur.w); if(!st.gold){ st.doneAt=TODAY; st.how='Flashcards'; } st.gold=true; st.needs=false; }
+    $('fFront').className='fc-face fc-front right'; $('fStatus').innerHTML='';
+    const c=cheers[Math.floor(Math.random()*cheers.length)];
+    $('fFeedback').innerHTML=`<div class="fb good">✅ ${c}</div>`; speak([c]);
+  } else {
+    buzz();
+    if(!fWrong.includes(fCur)) fWrong.push(fCur);
+    { const st=ws(fCur.w); st.gold=false; st.doneAt=null; st.miss=(st.miss||0)+1; st.lastMiss=typed.trim(); st.tried=true; }
+    $('fFront').className='fc-face fc-front wrong'; $('fStatus').innerHTML='';
+    $('fFeedback').innerHTML=`<div class="fb bad">Not yet. Look carefully:</div>${tilesHTML(fCur.w, typed)}<p class="muted">You wrote: <s>${esc(typed.trim())}</s><br>🔁 This word will come back in a few cards.</p>`;
+    speak([fCur.w, spellOut(fCur.w), fCur.w], true);
+    fq.splice(Math.min(REPEAT_GAP, fq.length), 0, fCur);
+  }
+  $('fBar').style.width=(fDone/fTotal*100)+'%'; $('fStars').textContent='⭐ '+fStarsN;
+  saveFlash();
+  $('fNext').classList.remove('hidden'); $('fNext').focus();
+};
+$('fNext').onclick=()=>{ if(fq.length) fShow(); else fFinish(); };
+document.addEventListener('keydown',e=>{
+  if($('flash').classList.contains('hidden') || e.key!=='Enter') return;
+  if(fStage==='checked' && document.activeElement!==$('fNext')){ e.preventDefault(); $('fNext').click(); }
+});
+function fFinish(){
+  if(fKind==='daily'){ today.practiced=true; partsDone()[fPart]=true; delete state.flash; save(); }
+  show('results');
+  $('rIcon').textContent = fWrong.length ? '🃏' : '🏆';
+  $('rStars').textContent='⭐⭐⭐⭐⭐';
+  const partMsg = fKind!=='daily' ? '' : ONLY_PART ? ` Part ${fPart} is done!` : fPart===1 ? " Part 1 is done! Do Part 2 later." : " Part 2 is done! You practiced all the words!";
+  const msg = (fKind==='fix' ? "You fixed all your mistakes! Great job!" : fWrong.length ? "All cards done! You spelled every word right in the end." : "Perfect! Every card right the first time!") + partMsg;
+  $('rMsg').textContent=msg; confetti();
+  const list = fKind==='fix' ? fixAll : fWrong;
+  $('rMissWrap').classList.toggle('hidden', !list.length);
+  $('rMissTitle').textContent = fKind==='fix' ? "Your tricky words. You'll practice them again tomorrow:" : "Words you had to repeat (tap to hear):";
+  $('rMiss').innerHTML='';
+  list.forEach(it=>{ const d=document.createElement('div'); d.className='miss'; d.style.background='var(--honey-l)';
+    d.innerHTML=`<span>⭐ ${esc(it.w)}</span><span>🔊</span>`; d.onclick=()=>speak([it.w, spellOut(it.w), it.w], true); $('rMiss').appendChild(d); });
+  if(list.length){
+    $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='🔊 Hear these words again'; $('fixBtn').onclick=()=>readList(list);
+    speak([msg+" Let's hear the tricky words one more time."], false, ()=>setTimeout(()=>readList(list),500));
+  } else {
+    if(fKind==='daily' && fPart===1 && !ONLY_PART){ $('fixBtn').classList.add('hidden'); }
+    else { $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='📝 Take the Big Test'; $('fixBtn').onclick=()=>startTest(); }
+    speak([msg]);
+  }
+}
+function startPractice(){ runQuiz(shuffle(todayItems()), 'practice'); }
+function runQuiz(items, kind){ q=items; qi=0; qStars=0; qMissed=[]; qTried=new Set(); qKind=kind; show('quiz'); qNext(); }
+$('quizBack').onclick=()=>show('home');
+function qCur(){ return q[qi]; }
+function qNext(){
+  answered=false; respell=false; stage=''; hintLvl=0; $('readyBtn').classList.add('hidden');
+  $('hint').textContent=''; $('qAnswer').value=''; $('qAnswer').className='answer'; $('qAnswer').disabled=false;
+  $('qFeedback').innerHTML=''; $('nextBtn').classList.add('hidden'); $('checkBtn').classList.remove('hidden');
+  $('qMode').textContent = qKind==='practice' ? '🎯 Practice' : qKind==='check' ? '🧠 Memory check' : '✏️ Fix-it round';
+  $('qStars').textContent='⭐ '+qStars;
+  $('qBar').style.width=(qi/q.length*100)+'%';
+  if(qKind!=='practice' && qKind!=='check'){ showReview(qCur()); return; }
+  promptWord(qCur(), $('qAnswer'), $('qStatus'));
+}
+$('sayBtn').onclick=()=>{ sayItem(qCur()); $('qAnswer').focus(); };
+$('slowBtn').onclick=()=>{ speak([qCur().w], true); $('qAnswer').focus(); };
+$('sentBtn').onclick=()=>{ speak([qCur().s]); $('qAnswer').focus(); };
+$('hintBtn').onclick=()=>{ const w=qCur().w; hintLvl=Math.min(hintLvl+1,2);
+  $('hint').textContent = hintLvl===1 ? `${w.replace(/'/g,'').length} letters`+(w.includes("'")?" + an apostrophe":"") : w[0]+w.slice(1).replace(/[^']/g,'_');
+  $('qAnswer').focus(); };
+
+function diffHTML(target, typed){
+  const a=target, A=a.toLowerCase(), b=norm(typed);
+  const dp=Array(a.length+1).fill(0).map(()=>Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--) for(let j=b.length-1;j>=0;j--) dp[i][j]=A[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0,out='';
+  while(i<a.length){ if(j<b.length&&A[i]===b[j]){out+=esc(a[i]);i++;j++;} else if(j<b.length&&dp[i][j+1]>=dp[i+1][j]) j++; else {out+=`<span class="x">${esc(a[i])}</span>`;i++;} }
+  return out;
+}
+function tilesHTML(target, typed){
+  const a=target, A=a.toLowerCase(), b=typed?norm(typed):A;
+  const dp=Array(a.length+1).fill(0).map(()=>Array(b.length+1).fill(0));
+  for(let i=a.length-1;i>=0;i--) for(let j=b.length-1;j>=0;j--) dp[i][j]=A[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0,out='';
+  const tile=(c,bad,k)=>`<span class="tile${bad?' x':''}" style="animation-delay:${k*0.08}s">${esc(c)}</span>`;
+  while(i<a.length){ if(j<b.length&&A[i]===b[j]){out+=tile(a[i],false,i);i++;j++;} else if(j<b.length&&dp[i][j+1]>=dp[i+1][j]) j++; else {out+=tile(a[i],true,i);i++;} }
+  return `<div class="tiles">${out}</div>`;
+}
+let stage='';  // '' | 'review' | 'recall'
+function showReview(it, typed){
+  promptToken++; $('qStatus').textContent='';
+  respell=true; stage='review';
+  $('qAnswer').value=''; $('qAnswer').className='answer'; $('qAnswer').disabled=true;
+  $('checkBtn').classList.add('hidden'); $('nextBtn').classList.add('hidden'); $('readyBtn').classList.remove('hidden');
+  $('hint').textContent='';
+  $('qFeedback').innerHTML = `<div class="fb plum">👀 Look at the letters</div>${tilesHTML(it.w, typed)}`
+    + (typed?`<p class="muted">You wrote: <s>${esc(typed.trim())}</s></p>`:'')
+    + `<button class="btn ghost sm" id="spellAgain" type="button">🔤 Spell it to me again</button>`;
+  $('spellAgain').onclick=()=>speak([it.w, spellOut(it.w), it.w], true);
+  speak([it.w, spellOut(it.w), it.w], true);
+}
+$('readyBtn').onclick=()=>{
+  stage='recall'; const it=qCur();
+  $('readyBtn').classList.add('hidden'); $('checkBtn').classList.remove('hidden');
+  $('qAnswer').disabled=false; $('qAnswer').value=''; $('qAnswer').className='answer';
+  $('qFeedback').innerHTML=`<div class="fb plum">✏️ Now spell it from memory!</div>`;
+  speak(["Now you spell it.", it.w]);
+  setTimeout(()=>$('qAnswer').focus(),50);
+};
+const cheers=["Awesome!","You got it!","Great job!","Super speller!","Perfect!","Way to go!","Nailed it!","Brilliant!"];
+$('qForm').onsubmit=e=>{
+  e.preventDefault();
+  if(answered){ qGo(); return; }
+  const typed=$('qAnswer').value; if(!typed.trim()){ $('qAnswer').focus(); return; }
+  const it=qCur(), ok = norm(typed)===norm(it.w);
+  if(respell){
+    if(stage!=='recall') return;
+    if(ok){ answered=true; ding(); confetti(); $('qAnswer').className='answer right';
+      $('qFeedback').innerHTML=`<div class="fb good">👍 You fixed it!</div><p class="muted">We'll try it again soon.</p>`;
+      speak(["You fixed it!"]); qDone(); }
+    else { buzz(); showReview(it, typed); }
+    return;
+  }
+  if(ok){
+    answered=true; if(!qTried.has(it.w)) qStars++;
+    $('qAnswer').className='answer right'; ding(); confetti();
+    const c=cheers[Math.floor(Math.random()*cheers.length)];
+    $('qFeedback').innerHTML=`<div class="fb good">✅ ${c}</div>`; speak([c]); qDone();
+  } else {
+    buzz(); $('qAnswer').className='answer wrong';
+    if(qKind==='check'){ if(!qMissed.includes(it)) qMissed.push(it); showReview(it, typed); return; }
+    if(!qTried.has(it.w)){
+      qTried.add(it.w); qMissed.push(it);
+      $('qFeedback').innerHTML=`<div class="fb bad">Almost! Try once more 💪</div><p class="muted">Listen again carefully.</p>`;
+      setTimeout(()=>{ sayItem(it, true); $('qAnswer').select(); }, 400);
+    } else {
+      showReview(it, typed);
+    }
+  }
+};
+function qDone(){ $('qStars').textContent='⭐ '+qStars; $('checkBtn').classList.add('hidden'); $('nextBtn').classList.remove('hidden'); $('qAnswer').disabled=true; $('nextBtn').focus(); }
+$('nextBtn').onclick=()=>qGo();
+document.addEventListener('keydown',e=>{ if(e.key==='Enter' && answered && !$('quiz').classList.contains('hidden') && document.activeElement!==$('nextBtn')){ e.preventDefault(); qGo(); } });
+function qGo(){
+  qi++;
+  if(qi<q.length){ qNext(); return; }
+  if(qMissed.length && qKind==='practice'){
+    $('qFeedback').innerHTML=`<div class="fb plum">✏️ Fix-it time!</div><p class="muted">Let's spell the tricky words again.</p>`;
+    $('nextBtn').classList.add('hidden');
+    speak(["Fix it time! Let's spell the tricky words again."]);
+    const again=qMissed.slice(), kind=qKind==='practice'?'practice-fix':qKind;
+    setTimeout(()=>runQuiz(shuffle(again), kind), 2600);
+    return;
+  }
+  if(qKind.startsWith('practice')){ today.practiced=true; save(); finishPractice(); return; }
+  if(qKind==='fix'){ const set=q.slice(); interlude("🧠 Memory check!", "Now spell them again without looking.", ()=>runQuiz(shuffle(set),'check')); return; }
+  if(qKind==='check' && qMissed.length){ const set=qMissed.slice(); interlude("✏️ Let's fix these again", "Look at the letters one more time.", ()=>runQuiz(shuffle(set),'fix')); return; }
+  finishFix();
+}
+function interlude(title, sub, then){
+  $('qFeedback').innerHTML=`<div class="fb plum">${title}</div><p class="muted">${sub}</p>`;
+  $('nextBtn').classList.add('hidden'); $('readyBtn').classList.add('hidden');
+  speak([title.replace(/[^\w\s'!.,]/g,'').trim()+' '+sub], false);
+  setTimeout(then, 2800);
+}
+function readList(items){
+  const parts=[]; items.forEach(it=>{ parts.push(it.w, spellOut(it.w), it.w); });
+  speak(parts, true);
+}
+function finishPractice(){
+  show('results');
+  $('rIcon').textContent='🎯'; $('rStars').textContent='⭐⭐⭐';
+  $('rMsg').textContent="Practice done! Now you're ready for the test.";
+  speak(["Practice done! Now you're ready for the test."]);
+  $('rMissWrap').classList.add('hidden');
+  $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='📝 Take the test'; $('fixBtn').onclick=()=>startTest();
+}
+let fixAll=[];
+function finishFix(){
+  show('results');
+  $('rIcon').textContent='🏆'; $('rStars').textContent='⭐⭐⭐⭐⭐';
+  $('rMsg').textContent="You fixed all your mistakes! Great job!"; confetti();
+  $('rMissWrap').classList.toggle('hidden', !fixAll.length);
+  $('rMissTitle').textContent="Your tricky words. You'll practice them again tomorrow:";
+  $('rMiss').innerHTML='';
+  fixAll.forEach(it=>{ const d=document.createElement('div'); d.className='miss'; d.style.background='var(--honey-l)';
+    d.innerHTML=`<span>⭐ ${esc(it.w)}</span><span>🔊</span>`; d.onclick=()=>speak([it.w, spellOut(it.w), it.w], true); $('rMiss').appendChild(d); });
+  $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='🔊 Hear my tricky words again';
+  $('fixBtn').onclick=()=>readList(fixAll);
+  speak(["You fixed all your mistakes! Great job! Let's hear your tricky words one more time."], false, ()=>setTimeout(()=>readList(fixAll), 500));
+}
+
+/* ---------- 3. test ---------- */
+let t=[], ti=0, tAns=[];
+$('goTest').onclick=()=>startTest();
+$('testBack').onclick=()=>show('home');
+function startTest(){
+  const st=state.test;
+  if(st && st.order && st.idx<st.order.length && st.order.every(w=>BY[w])){
+    t=st.order.map(w=>BY[w]); ti=st.idx; tAns=st.ans.map(a=>({it:BY[a.w], typed:a.typed, ok:a.ok}));
+  } else {
+    const left=ALL.filter(x=>!known(x.w));
+    t=shuffle(left.length?left:ALL.slice()); ti=0; tAns=[];
+  }
+  saveTest(); show('test'); tShow();
+}
+function saveTest(){ state.test={order:t.map(x=>x.w), idx:ti, ans:tAns.map(a=>({w:a.it.w, typed:a.typed, ok:a.ok}))}; save(); }
+function tShow(){ $('tBar').style.width=(ti/t.length*100)+'%'; promptWord(t[ti], $('tAnswer'), $('tStatus')); }
+$('tSayBtn').onclick=()=>{ sayItem(t[ti]); $('tAnswer').focus(); };
+$('tSentBtn').onclick=()=>{ speak([t[ti].s]); $('tAnswer').focus(); };
+$('tForm').onsubmit=e=>{
+  e.preventDefault();
+  const typed=$('tAnswer').value; if(!typed.trim()){ $('tAnswer').focus(); return; }
+  tAns.push({it:t[ti], typed, ok:norm(typed)===norm(t[ti].w)});
+  ti++; saveTest(); if(ti<t.length) tShow(); else tFinish();
+};
+function tFinish(){
+  const now=Date.now();
+  tAns.forEach(a=>{ const s=ws(a.it.w); s.tested++; s.last=now;
+    if(a.ok){ s.right++; if(!s.gold){ s.doneAt=TODAY; s.how='Big Test'; } s.gold=true; s.needs=false; }
+    else { s.needs=true; s.gold=false; s.doneAt=null; s.miss=(s.miss||0)+1; s.lastMiss=a.typed.trim(); s.tried=true; } });
+  const missed=tAns.filter(a=>!a.ok);
+  today.tested=true; today.missed=missed.map(a=>a.it.w); delete state.test; save();
+  fixAll=missed.map(a=>a.it);
+  $('rMissTitle').textContent="Words to fix (tap to hear):";
+  show('results');
+  const pct=Math.round((tAns.length-missed.length)/tAns.length*100);
+  $('rIcon').textContent = pct===100?'🏆':'🎉';
+  $('rStars').textContent = pct===100?'⭐⭐⭐⭐⭐':pct>=90?'⭐⭐⭐⭐':pct>=75?'⭐⭐⭐':pct>=50?'⭐⭐':'⭐';
+  const msg = pct===100?"Perfect test! You're a spelling star!":pct>=80?"Great job! Let's fix a few words.":"Good try! Let's fix the tricky words.";
+  $('rMsg').textContent=msg; if(pct===100) speak([`Test finished! ${msg}`]);
+  if(pct===100) for(let k=0;k<3;k++) setTimeout(confetti,k*400);
+  $('rMissWrap').classList.toggle('hidden', !missed.length);
+  $('rMiss').innerHTML='';
+  missed.forEach(a=>{ const d=document.createElement('div'); d.className='miss';
+    d.innerHTML=`<span>✅ ${esc(a.it.w)}</span><s>${esc(a.typed.trim())}</s>`;
+    d.onclick=()=>speak([a.it.w, spellOut(a.it.w)]); $('rMiss').appendChild(d); });
+  $('fixBtn').classList.toggle('hidden', !missed.length);
+  $('fixBtn').textContent='✏️ Fix my mistakes';
+  $('fixBtn').onclick=()=>startFlash(missed.map(a=>a.it), 'fix');
+  if(missed.length) speak([`Test finished! ${msg} Here are the words to fix.`], false, ()=>setTimeout(()=>readList(fixAll), 400));
+}
+
+renderHome();
+</script>
+</body>
+</html>

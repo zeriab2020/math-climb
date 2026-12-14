@@ -339,7 +339,7 @@ const LISTS = [
     ["you've", "You've done a great job!"]
   ]}
 ];
-const LIST_ID="56-60";
+const LIST_ID="56-60-all";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -513,7 +513,7 @@ function renderHome(){
   $('ck2').textContent = ONLY_PART ? (pd[ONLY_PART]?'✅':'') : pd[1]&&pd[2] ? '✅' : pd[1] ? '🌓' : '';
   $('ck3').textContent = today.tested?'✅':'';
   const fp = state.flash && state.flash.part && (!ONLY_PART || state.flash.part===ONLY_PART) && state.flash.queue && state.flash.queue.length;
-  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Part ${ONLY_PART}: keep going from where you stopped!` : `Listen, look, say, then spell it 5 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
+  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Keep going from where you stopped!` : `Listen, look, say, then spell it 5 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
     : !pd[1] ? "Part 1: half of the words. Part 2 later!" : !pd[2] ? "Part 2: the other half of the words" : "Both parts done! Tap to start again";
   const tp = state.test && state.test.idx>0 && state.test.idx<state.test.order.length;
   $('testDesc').textContent = tp ? "Keep going from where you stopped!" : "Words you haven't gotten right yet. No hints!";
@@ -553,10 +553,10 @@ function deckOf(words){
 const known = w => !!(state.words[w]||{}).gold;   // spelled right before: skip it
 function allDeck(){ const left=BASE_ORDER.filter(w=>!known(w)); return deckOf(left.length?left:BASE_ORDER); }
 /* the words are split into two fixed halves: Part 1 now, Part 2 later */
-const HALF=Math.ceil(BASE_ORDER.length/2);
+const HALF=BASE_ORDER.length;   // all words in one deck
 const PARTS={1:BASE_ORDER.slice(0,HALF), 2:BASE_ORDER.slice(HALF)};
 let fPart=1;
-const ONLY_PART=null;   // flashcards use only this part for now (null = Part 1 then Part 2)
+const ONLY_PART=1;   // flashcards use only this part for now (null = Part 1 then Part 2)
 function partsDone(){ return state.flashDone ||= {1:false,2:false}; }
 const leftIn = p => PARTS[p].filter(w=>!known(w));
 function nextPart(){
@@ -588,12 +588,12 @@ let fq=[], fCur=null, fTotal=0, fDone=0, fStarsN=0, fWrong=[], fKind='daily', fS
 const REPEAT_GAP=3;   // a wrong word comes back after this many other cards
 function startFlash(items, kind, keepOrder){
   fq=keepOrder? items.slice() : shuffle(items.slice()); fTotal=items.length; fDone=0; fStarsN=0; fWrong=[]; fKind=kind;
-  $('fMode').textContent = kind==='fix' ? '✏️ Fix my mistakes' : '🃏 Flashcards · Part '+fPart;
+  $('fMode').textContent = kind==='fix' ? '✏️ Fix my mistakes' : '🃏 Flashcards';
   show('flash'); fShow();
 }
 function resumeFlash(st){
   fq=st.queue.map(w=>BY[w]); fTotal=st.total; fDone=st.done; fStarsN=st.stars; fWrong=st.wrong.map(w=>BY[w]); fKind='daily'; fPart=st.part||1;
-  $('fMode').textContent='🃏 Flashcards · Part '+fPart;
+  $('fMode').textContent='🃏 Flashcards';
   show('flash'); fShow();
 }
 function saveFlash(){
@@ -666,7 +666,7 @@ function fFinish(){
   show('results');
   $('rIcon').textContent = fWrong.length ? '🃏' : '🏆';
   $('rStars').textContent='⭐⭐⭐⭐⭐';
-  const partMsg = fKind!=='daily' ? '' : ONLY_PART ? ` Part ${fPart} is done!` : fPart===1 ? " Part 1 is done! Do Part 2 later." : " Part 2 is done! You practiced all the words!";
+  const partMsg = fKind!=='daily' ? '' : ONLY_PART ? ` You did all the words!` : fPart===1 ? " Part 1 is done! Do Part 2 later." : " Part 2 is done! You practiced all the words!";
   const msg = (fKind==='fix' ? "You fixed all your mistakes! Great job!" : fWrong.length ? "All cards done! You spelled every word right in the end." : "Perfect! Every card right the first time!") + partMsg;
   $('rMsg').textContent=msg; confetti();
   const list = fKind==='fix' ? fixAll : fWrong;

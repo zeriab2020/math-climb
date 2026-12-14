@@ -138,9 +138,9 @@
     <h2>Today's spelling</h2>
     <p class="muted" id="heroMsg">New words every day. Let's go!</p>
     <div class="steps">
-      <button class="step" id="goStudy"><div class="ic s1">👂</div><div><div class="t">1. Listen</div><div class="d">Hear all the words</div></div><div class="ck" id="ck1"></div></button>
-      <button class="step" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">2. Flashcards</div><div class="d">Look, say, write, then spell from memory</div></div><div class="ck" id="ck2"></div></button>
-      <button class="step main" id="goTest"><div class="ic s3">📝</div><div><div class="t">3. Big Spelling Test</div><div class="d" id="testDesc">Words you haven't gotten right yet. No hints!</div></div><div class="ck" id="ck3"></div></button>
+      <button class="step hidden" id="goStudy"><div class="ic s1">👂</div><div><div class="t">1. Listen</div><div class="d">Hear all the words</div></div><div class="ck" id="ck1"></div></button>
+      <button class="step main" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">Flashcards</div><div class="d">Listen, look, say, then spell it 5 times</div></div><div class="ck" id="ck2"></div></button>
+      <button class="step main hidden" id="goTest"><div class="ic s3">📝</div><div><div class="t">3. Big Spelling Test</div><div class="d" id="testDesc">Words you haven't gotten right yet. No hints!</div></div><div class="ck" id="ck3"></div></button>
     </div>
   </div>
 
@@ -496,12 +496,11 @@ function renderHome(){
   $('ck2').textContent = ONLY_PART ? (pd[ONLY_PART]?'✅':'') : pd[1]&&pd[2] ? '✅' : pd[1] ? '🌓' : '';
   $('ck3').textContent = today.tested?'✅':'';
   const fp = state.flash && state.flash.part && (!ONLY_PART || state.flash.part===ONLY_PART) && state.flash.queue && state.flash.queue.length;
-  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Part ${ONLY_PART}: keep going from where you stopped!` : `Part ${ONLY_PART}: look, say, write, then spell`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
+  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Part ${ONLY_PART}: keep going from where you stopped!` : `Listen, look, say, then spell it 5 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
     : !pd[1] ? "Part 1: half of the words. Part 2 later!" : !pd[2] ? "Part 2: the other half of the words" : "Both parts done! Tap to start again";
   const tp = state.test && state.test.idx>0 && state.test.idx<state.test.order.length;
   $('testDesc').textContent = tp ? "Keep going from where you stopped!" : "Words you haven't gotten right yet. No hints!";
-  $('heroMsg').textContent = today.tricky && !today.tested ? "Today: practice your tricky words from the test!" : today.tested ? "You finished today's test! Come back tomorrow for new words." :
-    !ONLY_PART && pd[1]&&!pd[2] ? "Part 1 done! Do Part 2 of the flashcards later." : today.practiced ? "Great flashcards! Now try the Big Test." : today.studied ? "Nice listening! Time to practice." : "New words every day. Let's go!";
+  $('heroMsg').textContent = today.practiced ? "Great flashcards! Come back tomorrow to keep going." : "Each card reads the word to you. Let's go!";
   $('hive').innerHTML = BASE_ORDER.map(w=>{ const s=state.words[w]; return `<div class="cell ${s&&s.gold?'gold':s&&s.tested?'learn':''}"></div>`; }).join('');
   const days=Object.keys(state.days).sort().reverse().filter(k=>state.days[k].tested).slice(0,7);
   $('history').innerHTML = days.length ? '<b>Recent tests</b>' + days.map(k=>{ const d=state.days[k];
@@ -555,7 +554,7 @@ function allLearned(){
   $('rMsg').textContent="Wow! You spelled every word right. You know them all!"; confetti();
   speak(["Wow! You spelled every word right. You know them all!"]);
   $('rMissWrap').classList.add('hidden');
-  $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='📝 Take the Big Test'; $('fixBtn').onclick=()=>startTest();
+  $('fixBtn').classList.add('hidden');
 }
 function goFlash(){
   if(ONLY_PART && state.flash && state.flash.part!==ONLY_PART){ delete state.flash; save(); }
@@ -664,7 +663,7 @@ function fFinish(){
     speak([msg+" Let's hear the tricky words one more time."], false, ()=>setTimeout(()=>readList(list),500));
   } else {
     if(fKind==='daily' && fPart===1 && !ONLY_PART){ $('fixBtn').classList.add('hidden'); }
-    else { $('fixBtn').classList.remove('hidden'); $('fixBtn').textContent='📝 Take the Big Test'; $('fixBtn').onclick=()=>startTest(); }
+    else { $('fixBtn').classList.add('hidden'); }
     speak([msg]);
   }
 }

@@ -117,6 +117,8 @@
   .history .day b{display:block}
   .confetti{position:fixed;top:-20px;font-size:26px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
   @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+  .five{display:grid;gap:8px}
+  input.answer.five-in{font-size:26px;padding:8px 12px}
   .warn{background:#fff3cd;border-radius:14px;padding:10px 14px;font-weight:700;margin-bottom:12px}
 </style>
 </head>
@@ -229,7 +231,14 @@
     </div>
     <button class="btn honey big" id="fHide" type="button">🙈 I said it and wrote it. Hide it!</button>
     <form id="fForm" autocomplete="off" class="hidden">
-      <input class="answer" id="fAnswer" type="text" placeholder="spell it here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <p class="muted center" style="margin:0 0 8px">Spell the word 5 times. Then press Check.</p>
+      <div class="five" id="fFive">
+        <input class="answer five-in" id="fA1" type="text" placeholder="1" aria-label="Spelling 1 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA2" type="text" placeholder="2" aria-label="Spelling 2 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA3" type="text" placeholder="3" aria-label="Spelling 3 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA4" type="text" placeholder="4" aria-label="Spelling 4 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA5" type="text" placeholder="5" aria-label="Spelling 5 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
       <div style="margin-top:14px"><button type="submit" class="btn big">Check ✓</button></div>
     </form>
     <div class="feedback" id="fFeedback"></div>
@@ -597,18 +606,19 @@ $('fHide').onclick=()=>{
   fStage='recall';
   $('fCard').classList.add('hidden-word');
   $('fHide').classList.add('hidden'); $('fForm').classList.remove('hidden');
-  $('fAnswer').value=''; $('fAnswer').className='answer'; $('fAnswer').disabled=false;
-  $('fStatus').innerHTML='✏️ Now spell it from memory!';
-  speak([`Now spell: ${fCur.w}.`]);
-  setTimeout(()=>$('fAnswer').focus(),60);
+  F5().forEach(x=>{ x.value=''; x.className='answer five-in'; x.disabled=false; }); $('fForm').querySelector('button[type=submit]').classList.remove('hidden');
+  $('fStatus').innerHTML='✏️ Now spell it 5 times from memory!';
+  speak([`Now spell: ${fCur.w}, five times.`]);
+  setTimeout(()=>{ if(!F5().includes(document.activeElement)) $('fA1').focus(); },60);
 };
 $('fForm').onsubmit=e=>{
   e.preventDefault();
   if(fStage!=='recall') return;
-  const typed=$('fAnswer').value; if(!typed.trim()){ $('fAnswer').focus(); return; }
-  fStage='checked'; $('fAnswer').disabled=true;
-  $('fCard').classList.remove('hidden-word'); $('fForm').classList.add('hidden');
-  if(norm(typed)===norm(fCur.w)){
+  const boxes=F5(), empty=boxes.find(x=>!x.value.trim()); if(empty){ empty.focus(); $('fStatus').innerHTML='✏️ Fill in all 5 boxes first!'; return; }
+  const tries=boxes.map(x=>x.value), bad=tries.filter(v=>norm(v)!==norm(fCur.w)), typed=bad.length?bad[0]:tries[0];
+  fStage='checked'; boxes.forEach(x=>{ x.disabled=true; x.className='answer five-in '+(norm(x.value)===norm(fCur.w)?'right':'wrong'); });
+  $('fCard').classList.remove('hidden-word');
+  if(!bad.length){ $('fForm').classList.add('hidden');
     ding(); confetti(); fDone++; fStarsN++;
     if(!fWrong.includes(fCur)){ const st=ws(fCur.w); if(!st.gold){ st.doneAt=TODAY; st.how='Flashcards'; } st.gold=true; st.needs=false; }
     $('fFront').className='fc-face fc-front right'; $('fStatus').innerHTML='';
@@ -619,15 +629,18 @@ $('fForm').onsubmit=e=>{
     if(!fWrong.includes(fCur)) fWrong.push(fCur);
     { const st=ws(fCur.w); st.gold=false; st.doneAt=null; st.miss=(st.miss||0)+1; st.lastMiss=typed.trim(); st.tried=true; }
     $('fFront').className='fc-face fc-front wrong'; $('fStatus').innerHTML='';
-    $('fFeedback').innerHTML=`<div class="fb bad">Not yet. Look carefully:</div>${tilesHTML(fCur.w, typed)}<p class="muted">You wrote: <s>${esc(typed.trim())}</s><br>🔁 This word will come back in a few cards.</p>`;
-    speak([fCur.w, spellOut(fCur.w), fCur.w], true);
-    fq.splice(Math.min(REPEAT_GAP, fq.length), 0, fCur);
+    $('fFeedback').innerHTML=`<div class="fb bad">${bad.length} of 5 ${bad.length===1?'was':'were'} not right. Look carefully:</div>${tilesHTML(fCur.w, typed)}<p class="muted">You wrote: <s>${esc(typed.trim())}</s><br>🔁 Let's do this word again: look at it, then spell it 5 more times.</p>`;
+    speak([fCur.w, spellOut(fCur.w), fCur.w, "Let's do it again."], true);
+    fq.unshift(fCur); $('fForm').querySelector('button[type=submit]').classList.add('hidden');
   }
   $('fBar').style.width=(fDone/fTotal*100)+'%'; $('fStars').textContent='⭐ '+fStarsN;
   saveFlash();
+  $('fNext').textContent = bad.length ? '✏️ Try this word again' : 'Next card ➜';
   $('fNext').classList.remove('hidden'); $('fNext').focus();
 };
 $('fNext').onclick=()=>{ if(fq.length) fShow(); else fFinish(); };
+const F5=()=>[1,2,3,4,5].map(i=>$('fA'+i));
+F5().forEach((x,i,a)=>x.addEventListener('keydown',e=>{ if(e.key==='Enter' && i<4){ e.preventDefault(); a[i+1].focus(); } }));
 document.addEventListener('keydown',e=>{
   if($('flash').classList.contains('hidden') || e.key!=='Enter') return;
   if(fStage==='checked' && document.activeElement!==$('fNext')){ e.preventDefault(); $('fNext').click(); }

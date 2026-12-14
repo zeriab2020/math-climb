@@ -161,7 +161,7 @@
       </div>
       <button class="btn big" id="goTracker" type="button" style="margin-top:14px">📋 Word tracker</button>
       <div class="history" id="history" style="margin-top:14px"></div>
-      <p class="muted" style="font-size:13px;margin-top:10px">Progress is saved on this device. Words come from lessons 51–55. The Big Test has all the words and remembers where she stopped. Words she has spelled correctly (in flashcards on the first try, or in the test) are skipped from then on.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Progress is saved on this device. Words come from lessons 56–60. The Big Test has all the words and remembers where she stopped. Words she has spelled correctly (in flashcards on the first try, or in the test) are skipped from then on.</p>
     </details>
   </div>
 </section>
@@ -283,46 +283,63 @@
 </div>
 <script>
 const LISTS = [
-  { id:"51-55", title:"Lessons 51–55", on:true, words:[
-    ["barred", "The gate was barred shut."],
-    ["basement", "We store old toys in the basement."],
-    ["choicest", "She picked the choicest apples from the basket."],
-    ["cloudiest", "Today is the cloudiest day of the week."],
-    ["consignment", "A consignment of books arrived at the store."],
-    ["contracted", "The wet sweater contracted and got smaller."],
-    ["detract", "A messy cover can detract from a good book."],
-    ["drain", "The water went down the drain."],
-    ["earlier", "I woke up earlier than my brother."],
-    ["forceful", "He gave the door a forceful push."],
-    ["gain", "Puppies gain weight as they grow."],
-    ["hasn't", "She hasn't finished her lunch."],
-    ["he's", "He's my little brother."],
-    ["investment", "A savings account is a good investment."],
-    ["investments", "Grandpa talked about his investments."],
-    ["it's", "It's cold outside today."],
-    ["luckily", "Luckily, I found my lost shoe."],
-    ["mothering", "The cat is mothering her kittens."],
-    ["questionable", "That answer is questionable."],
-    ["rain", "The rain kept us inside."],
-    ["refreshment", "Lemonade is a cool refreshment."],
-    ["resigned", "The coach resigned from his job."],
-    ["safest", "Holding hands is the safest way to cross."],
-    ["sale", "The store is having a big sale."],
-    ["shouldn't", "You shouldn't run in the hall."],
-    ["signal", "The coach gave the signal to start."],
-    ["sources", "We used two sources for our report."],
-    ["sprain", "She has a sprain in her ankle."],
-    ["stain", "There is a juice stain on my shirt."],
-    ["stained", "The grass stained my pants."],
-    ["strangeness", "The strangeness of the noise scared us."],
-    ["taken", "Has anyone taken my pencil?"],
-    ["unconfirmed", "The news is still unconfirmed."],
-    ["unmistakable", "Her laugh is unmistakable."],
-    ["wasn't", "It wasn't my turn yet."],
-    ["you'll", "You'll love this book."]
+  { id:"56-60", title:"Lessons 56–60", on:true, words:[
+    ["aren't", "We aren't late for school."],
+    ["babyish", "My brother thinks that toy is babyish."],
+    ["boyish", "Dad has a boyish smile."],
+    ["breathe", "Take a deep breath and breathe out slowly."],
+    ["can't", "I can't find my other sock."],
+    ["carrier", "The mail carrier brought a letter."],
+    ["confined", "The puppy was confined to the kitchen."],
+    ["couldn't", "She couldn't reach the top shelf."],
+    ["didn't", "I didn't hear the bell."],
+    ["doesn't", "The cat doesn't like baths."],
+    ["drainage", "The garden needs good drainage."],
+    ["flier", "We put a flier on the board."],
+    ["hard", "The math test was hard."],
+    ["haven't", "We haven't eaten lunch yet."],
+    ["heavy", "The box is too heavy to lift."],
+    ["he'll", "He'll be home soon."],
+    ["intended", "She intended to finish her book."],
+    ["isn't", "It isn't time to go yet."],
+    ["I've", "I've read this story before."],
+    ["joyful", "The party was a joyful day."],
+    ["latest", "This is the latest news."],
+    ["let's", "Let's play a game."],
+    ["light", "Turn on the light, please."],
+    ["load", "Help me load the dishwasher."],
+    ["make", "Let's make a card for Grandma."],
+    ["misprinted", "The page was misprinted."],
+    ["painter", "The painter used bright colors."],
+    ["prewrap", "We prewrap the gifts before the party."],
+    ["raging", "The raging storm shook the windows."],
+    ["refinement", "The plan needs some refinement."],
+    ["removed", "She removed her muddy boots."],
+    ["removing", "He is removing the old paint."],
+    ["rewrap", "I had to rewrap the present."],
+    ["she'll", "She'll bring the cookies."],
+    ["she's", "She's my best friend."],
+    ["shipment", "A shipment of books arrived."],
+    ["speediest", "The speediest runner won the race."],
+    ["strained", "He strained to lift the bag."],
+    ["sure", "Are you sure it is your turn?"],
+    ["they'll", "They'll come to visit on Sunday."],
+    ["they're", "They're going to the park."],
+    ["touched", "She touched the soft blanket."],
+    ["trial", "We will try it on a trial day."],
+    ["uncivilly", "He spoke uncivilly and had to say sorry."],
+    ["unsnapped", "She unsnapped her coat."],
+    ["unvaried", "Eating the same lunch every day is unvaried."],
+    ["we're", "We're ready to start."],
+    ["weren't", "They weren't home yet."],
+    ["we've", "We've finished our homework."],
+    ["what's", "What's your favorite color?"],
+    ["wouldn't", "The door wouldn't open."],
+    ["wrapping", "We are wrapping presents."],
+    ["you've", "You've done a great job!"]
   ]}
 ];
-const LIST_ID="51-55";
+const LIST_ID="56-60";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -539,7 +556,7 @@ function allDeck(){ const left=BASE_ORDER.filter(w=>!known(w)); return deckOf(le
 const HALF=Math.ceil(BASE_ORDER.length/2);
 const PARTS={1:BASE_ORDER.slice(0,HALF), 2:BASE_ORDER.slice(HALF)};
 let fPart=1;
-const ONLY_PART=2;   // flashcards use only this part for now (null = Part 1 then Part 2)
+const ONLY_PART=null;   // flashcards use only this part for now (null = Part 1 then Part 2)
 function partsDone(){ return state.flashDone ||= {1:false,2:false}; }
 const leftIn = p => PARTS[p].filter(w=>!known(w));
 function nextPart(){

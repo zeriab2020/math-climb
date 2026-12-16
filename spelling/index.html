@@ -139,7 +139,7 @@
     <p class="muted" id="heroMsg">New words every day. Let's go!</p>
     <div class="steps">
       <button class="step hidden" id="goStudy"><div class="ic s1">👂</div><div><div class="t">1. Listen</div><div class="d">Hear all the words</div></div><div class="ck" id="ck1"></div></button>
-      <button class="step main" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">Flashcards</div><div class="d">Listen, look, say, then spell it 5 times</div></div><div class="ck" id="ck2"></div></button>
+      <button class="step main" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">Flashcards</div><div class="d">Listen, look, say, then spell it 3 times</div></div><div class="ck" id="ck2"></div></button>
       <button class="step main hidden" id="goTest"><div class="ic s3">📝</div><div><div class="t">3. Big Spelling Test</div><div class="d" id="testDesc">Words you haven't gotten right yet. No hints!</div></div><div class="ck" id="ck3"></div></button>
     </div>
   </div>
@@ -231,13 +231,11 @@
     </div>
     <button class="btn honey big" id="fHide" type="button">🙈 I said it and wrote it. Hide it!</button>
     <form id="fForm" autocomplete="off" class="hidden">
-      <p class="muted center" style="margin:0 0 8px">Spell the word 5 times. Then press Check.</p>
+      <p class="muted center" style="margin:0 0 8px">Spell the word 3 times. Then press Check.</p>
       <div class="five" id="fFive">
-        <input class="answer five-in" id="fA1" type="text" placeholder="1" aria-label="Spelling 1 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <input class="answer five-in" id="fA2" type="text" placeholder="2" aria-label="Spelling 2 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <input class="answer five-in" id="fA3" type="text" placeholder="3" aria-label="Spelling 3 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <input class="answer five-in" id="fA4" type="text" placeholder="4" aria-label="Spelling 4 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-        <input class="answer five-in" id="fA5" type="text" placeholder="5" aria-label="Spelling 5 of 5" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA1" type="text" placeholder="1" aria-label="Spelling 1 of 3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA2" type="text" placeholder="2" aria-label="Spelling 2 of 3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <input class="answer five-in" id="fA3" type="text" placeholder="3" aria-label="Spelling 3 of 3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       </div>
       <div style="margin-top:14px"><button type="submit" class="btn big">Check ✓</button></div>
     </form>
@@ -513,7 +511,7 @@ function renderHome(){
   $('ck2').textContent = ONLY_PART ? (pd[ONLY_PART]?'✅':'') : pd[1]&&pd[2] ? '✅' : pd[1] ? '🌓' : '';
   $('ck3').textContent = today.tested?'✅':'';
   const fp = state.flash && state.flash.part && (!ONLY_PART || state.flash.part===ONLY_PART) && state.flash.queue && state.flash.queue.length;
-  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Keep going from where you stopped!` : `Listen, look, say, then spell it 5 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
+  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Keep going from where you stopped!` : `Listen, look, say, then spell it 3 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
     : !pd[1] ? "Part 1: half of the words. Part 2 later!" : !pd[2] ? "Part 2: the other half of the words" : "Both parts done! Tap to start again";
   const tp = state.test && state.test.idx>0 && state.test.idx<state.test.order.length;
   $('testDesc').textContent = tp ? "Keep going from where you stopped!" : "Words you haven't gotten right yet. No hints!";
@@ -623,14 +621,14 @@ $('fHide').onclick=()=>{
   $('fCard').classList.add('hidden-word');
   $('fHide').classList.add('hidden'); $('fForm').classList.remove('hidden');
   F5().forEach(x=>{ x.value=''; x.className='answer five-in'; x.disabled=false; }); $('fForm').querySelector('button[type=submit]').classList.remove('hidden');
-  $('fStatus').innerHTML='✏️ Now spell it 5 times from memory!';
-  speak([`Now spell: ${fCur.w}, five times.`]);
+  $('fStatus').innerHTML='✏️ Now spell it 3 times from memory!';
+  speak([`Now spell: ${fCur.w}, three times.`]);
   setTimeout(()=>{ if(!F5().includes(document.activeElement)) $('fA1').focus(); },60);
 };
 $('fForm').onsubmit=e=>{
   e.preventDefault();
   if(fStage!=='recall') return;
-  const boxes=F5(), empty=boxes.find(x=>!x.value.trim()); if(empty){ empty.focus(); $('fStatus').innerHTML='✏️ Fill in all 5 boxes first!'; return; }
+  const boxes=F5(), empty=boxes.find(x=>!x.value.trim()); if(empty){ empty.focus(); $('fStatus').innerHTML='✏️ Fill in all 3 boxes first!'; return; }
   const tries=boxes.map(x=>x.value), bad=tries.filter(v=>norm(v)!==norm(fCur.w)), typed=bad.length?bad[0]:tries[0];
   fStage='checked'; boxes.forEach(x=>{ x.disabled=true; x.className='answer five-in '+(norm(x.value)===norm(fCur.w)?'right':'wrong'); });
   $('fCard').classList.remove('hidden-word');
@@ -645,7 +643,7 @@ $('fForm').onsubmit=e=>{
     if(!fWrong.includes(fCur)) fWrong.push(fCur);
     { const st=ws(fCur.w); st.gold=false; st.doneAt=null; st.miss=(st.miss||0)+1; st.lastMiss=typed.trim(); st.tried=true; }
     $('fFront').className='fc-face fc-front wrong'; $('fStatus').innerHTML='';
-    $('fFeedback').innerHTML=`<div class="fb bad">${bad.length} of 5 ${bad.length===1?'was':'were'} not right. Look carefully:</div>${tilesHTML(fCur.w, typed)}<p class="muted">You wrote: <s>${esc(typed.trim())}</s><br>🔁 Let's do this word again: look at it, then spell it 5 more times.</p>`;
+    $('fFeedback').innerHTML=`<div class="fb bad">${bad.length} of 3 ${bad.length===1?'was':'were'} not right. Look carefully:</div>${tilesHTML(fCur.w, typed)}<p class="muted">You wrote: <s>${esc(typed.trim())}</s><br>🔁 Let's do this word again: look at it, then spell it 3 more times.</p>`;
     speak([fCur.w, spellOut(fCur.w), fCur.w, "Let's do it again."], true);
     fq.unshift(fCur); $('fForm').querySelector('button[type=submit]').classList.add('hidden');
   }
@@ -655,8 +653,8 @@ $('fForm').onsubmit=e=>{
   $('fNext').classList.remove('hidden'); $('fNext').focus();
 };
 $('fNext').onclick=()=>{ if(fq.length) fShow(); else fFinish(); };
-const F5=()=>[1,2,3,4,5].map(i=>$('fA'+i));
-F5().forEach((x,i,a)=>x.addEventListener('keydown',e=>{ if(e.key==='Enter' && i<4){ e.preventDefault(); a[i+1].focus(); } }));
+const F5=()=>[1,2,3].map(i=>$('fA'+i));
+F5().forEach((x,i,a)=>x.addEventListener('keydown',e=>{ if(e.key==='Enter' && i<a.length-1){ e.preventDefault(); a[i+1].focus(); } }));
 document.addEventListener('keydown',e=>{
   if($('flash').classList.contains('hidden') || e.key!=='Enter') return;
   if(fStage==='checked' && document.activeElement!==$('fNext')){ e.preventDefault(); $('fNext').click(); }

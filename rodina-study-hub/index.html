@@ -82,10 +82,10 @@ h1{margin:0;font-size:clamp(28px,4.5vw,42px);letter-spacing:-.5px}
 <button id="homebtn" aria-label="Back to Rodina Study Hub home">⌂ Home</button>
 <script>
 const APPS=[
- {id:"spell",name:"Spelling",title:"Spelling Bee",em:"🐝",desc:"Listen, flashcards, and the Big Test",url:"../spelling/",goal:15,c:"#f4a300"},
- {id:"math",name:"Math",title:"Math Climb",em:"🧗‍♀️",desc:"Climb higher with every right answer",url:"../",goal:20,c:"#e8458b"},
+ {id:"spell",name:"Spelling",title:"Spelling Bee",em:"🐝",desc:"Listen and spell each word 3 times",url:"../spelling/",goal:15,c:"#f4a300"},
+ {id:"math",name:"Math",title:"Daily Math Exam",em:"📝",desc:"25 questions · 45 minutes, every day",url:"../",goal:20,c:"#e8458b"},
  {id:"read",name:"Reading",title:"Read with Emma",em:"📚",desc:"Read stories out loud",url:"../../read-with-emma/",goal:15,c:"#7b4fe0"},
- {id:"quran",name:"Quran",title:"Hifz Path",em:"📖",desc:"Memorize and review your surahs",url:"../../hifz-path/",goal:30,c:"#0f7b5f"}
+ {id:"quran",name:"Quran",title:"Hifz Path",em:"📖",desc:"Today's new ayat, the check, and review",url:"../../hifz-path/",goal:30,c:"#0f7b5f"}
 ];
 const KEY="study-garden-v1";
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Story</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#eef3f8;color:#14243a}
+.wrap{max-width:720px;margin:0 auto;padding:16px;display:grid;gap:14px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.3rem;margin:0 0 6px}
+.muted{color:#5a6b80}
+.text{font-size:1.4rem;line-height:1.85}
+.text p{margin:0 0 .8em}
+.w{padding:1px 2px;border-radius:4px;cursor:pointer}
+.w.cur{background:#dce8f4}
+.w.err{background:#fbe3e4;color:#c8323c;text-decoration:underline wavy}
+.w.ok{color:#1f7a4d}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:inherit;font-weight:700;padding:14px 18px;border-radius:12px;border:0;background:#2d5f8f;color:#fff;font-size:1.1rem;cursor:pointer}
+.btn.ghost{background:#fff;color:#2d5f8f;border:2px solid #2d5f8f}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.lamps{display:inline-flex;gap:6px;vertical-align:middle}
+.lamp{width:20px;height:20px;border-radius:50%;border:2px solid #c8323c}
+.lamp.on{background:#c8323c}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;background:#eef3f8;font-weight:700}
+.chip.ok{background:#dcf1e5;color:#1f7a4d}
+.res{border-radius:12px;padding:14px;font-size:1.1rem;display:grid;gap:8px;margin-top:12px}
+.pass{background:#dcf1e5}
+.fail{background:#fbe3e4}
+ol{font-size:1.15rem;line-height:1.6;margin:8px 0 0;padding-left:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="muted" id="day"></div>
+    <h1 id="title">Reading story</h1>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="card" id="mainCard">
+    <div class="btns" id="btns">
+      <button class="btn" id="startBtn">🎤 Start reading</button>
+      <button class="btn ghost" id="stopBtn" disabled>Stop</button>
+      <button class="btn ghost" id="hearBtn">🔊 Hear it first</button>
+    </div>
+    <p>Mistakes: <span class="lamps" id="lamps"></span> <b id="errN">0</b> of 3 allowed</p>
+    <p class="muted" id="status">Press Start reading, then read the part out loud. Tap a word if she missed it.</p>
+    <div class="text" id="text"></div>
+    <div id="result"></div>
+  </div>
+  <div class="card" id="qCard" hidden>
+    <h2>Questions</h2>
+    <p class="muted">Answer out loud. A grown-up can check.</p>
+    <ol id="qList"></ol>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="finishBtn">Finish today's story ✅</button></div>
+  </div>
+</div>
+<script>
+const STORIES = [
+  {
+    title: "Pepper's Checkup",
+    parts: [
+      "Pepper is a young pony who lives on a farm by the river. Every spring the farm vet comes to check his teeth. A horse's teeth keep growing, so they need care. When the edges get sharp, they can hurt the cheeks and the tongue.",
+      "Today the vet, Mrs. Osei, brings a soft brush and a long metal file. She gently holds Pepper's head still. \"Good boy,\" she says. She looks at the front teeth, which are called incisors. Then she looks at the back teeth, which are called molars. One of the back teeth is sharp on one side.",
+      "Mrs. Osei smooths the sharp spot with the file, slowly and carefully. When she is done, the teeth line up well. Pepper can chew his hay without pain. \"Come back in six months,\" she says, \"and we will check again.\" Pepper nods, as if he understands."
+    ],
+    questions: [
+      "Why does Pepper need his teeth checked?",
+      "What are the front teeth called? What are the back teeth called?",
+      "What tool does Mrs. Osei use to smooth the sharp spot?",
+      "Why does Mrs. Osei want to see Pepper again in six months?"
+    ]
+  }
+];
+const KEY = 'rw_v1';
+const $ = id => document.getElementById(id);
+const norm = t => t.toLowerCase().replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const TODAY = dayKey();
+let S;
+try { S = Object.assign({ done: 0, passed: {}, lastDay: '' }, JSON.parse(localStorage.getItem(KEY) || '{}')); }
+catch (e) { S = { done: 0, passed: {}, lastDay: '' }; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false, ptr = 0, mistakes = 0, wrongs = [], toks = [], marks = [], p = 0;
+
+function speak(t, slow) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'en-US'; u.rate = slow ? 0.7 : 0.9;
+  speechSynthesis.speak(u);
+}
+function curStory() { return STORIES[S.done]; }
+
+function renderHeader() {
+  const st = curStory();
+  $('day').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('title').textContent = st ? st.title : 'All stories done!';
+  const pa = S.passed[S.done] || [];
+  $('chips').innerHTML = st ? st.parts.map((_, i) => `<span class="chip ${pa[i] ? 'ok' : ''}">Part ${i + 1} ${pa[i] ? '✅' : ''}</span>`).join('') : '';
+}
+function drawLamps() {
+  $('lamps').innerHTML = [0, 1, 2].map(i => `<span class="lamp ${i < mistakes ? 'on' : ''}"></span>`).join('');
+  $('errN').textContent = mistakes;
+}
+function draw() {
+  $('text').innerHTML = '<p>' + toks.map((t, k) => `<span class="w ${marks[k] || ''}${k === ptr && listening ? ' cur' : ''}" data-k="${k}">${t}</span>`).join(' ') + '</p>';
+  document.querySelectorAll('#text .w').forEach(el => el.onclick = () => tapWord(+el.dataset.k));
+  drawLamps();
+}
+function skipEmpty() {
+  while (ptr < toks.length && !norm(toks[ptr])) { marks[ptr] = 'ok'; ptr++; }
+}
+function showPart(i) {
+  stop();
+  p = i;
+  toks = STORIES[S.done].parts[i].split(/\s+/);
+  marks = []; ptr = 0; mistakes = 0; wrongs = [];
+  skipEmpty();
+  $('result').innerHTML = '';
+  $('status').textContent = 'Part ' + (i + 1) + ' of ' + STORIES[S.done].parts.length + '. Press Start reading, then read out loud. Tap a word if she missed it.';
+  $('startBtn').disabled = false;
+  renderHeader();
+  draw();
+}
+function partFail(why) {
+  stop();
+  const list = wrongs.map(w => `<li><b>${w.exp}</b> (she said: ${w.said})</li>`).join('');
+  $('result').innerHTML = `<div class="res fail"><b>${why || "Let's read this part again."}</b>${list ? '<span>Words to practice:</span><ol>' + list + '</ol>' : ''}<div class="btns"><button class="btn ghost" id="hearTricky">🔊 Hear the tricky words</button><button class="btn" id="retry">Read the part again</button></div></div>`;
+  $('hearTricky').onclick = () => speak(wrongs.map(w => w.exp + '. ' + w.exp).join('. '), true);
+  $('retry').onclick = () => showPart(p);
+  $('status').textContent = 'Try again. You can do it!';
+  $('startBtn').disabled = true;
+  draw();
+}
+function partPass() {
+  stop();
+  const arr = S.passed[S.done] || [];
+  arr[p] = true; S.passed[S.done] = arr; save();
+  const total = STORIES[S.done].parts.length;
+  if (arr.filter(Boolean).length === total) {
+    $('result').innerHTML = '<div class="res pass"><b>All parts read! ⭐ Now answer the questions.</b></div>';
+    showQuestions();
+  } else {
+    $('result').innerHTML = `<div class="res pass"><b>Part ${p + 1} passed! ⭐</b><button class="btn" id="nextPart">Next part ➜</button></div>`;
+    const nextIdx = arr.findIndex(x => !x);
+    $('nextPart').onclick = () => showPart(nextIdx);
+  }
+  renderHeader();
+}
+function tapWord(k) {
+  if (!toks.length || !norm(toks[k])) return;
+  marks[k] = 'err'; mistakes++; wrongs.push({ exp: toks[k], said: '(tapped)' });
+  if (mistakes > 3) return partFail('Too many mistakes this time.');
+  draw();
+}
+function hear(raw) {
+  if (ptr >= toks.length) return;
+  const w = norm(raw);
+  if (!w) return;
+  const exp = norm(toks[ptr]);
+  if (exp === w) marks[ptr] = 'ok';
+  else { mistakes++; marks[ptr] = 'err'; wrongs.push({ exp: toks[ptr], said: raw }); }
+  ptr++;
+  skipEmpty();
+  if (mistakes > 3) return partFail('Too many mistakes this time.');
+  if (ptr >= toks.length) return partPass();
+  draw();
+}
+function start() {
+  if (!SR) { $('status').textContent = 'This browser cannot listen. Use Chrome or Safari, or tap the words she missed.'; return; }
+  rec = new SR();
+  rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+  rec.onresult = e => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) e.results[i][0].transcript.trim().split(/\s+/).forEach(hear);
+    }
+  };
+  rec.onend = () => { if (listening) { try { rec.start(); } catch (e) {} } };
+  rec.onerror = () => {};
+  listening = true;
+  rec.start();
+  $('startBtn').disabled = true; $('stopBtn').disabled = false;
+  $('status').textContent = 'Listening. Read out loud.';
+  draw();
+}
+function stop() {
+  listening = false;
+  if (rec) { try { rec.stop(); } catch (e) {} }
+  $('startBtn').disabled = false; $('stopBtn').disabled = true;
+}
+function showQuestions() {
+  $('qCard').hidden = false;
+  $('qList').innerHTML = curStory().questions.map(q => `<li>${q}</li>`).join('');
+  $('startBtn').disabled = true; $('stopBtn').disabled = true;
+}
+function init() {
+  $('qCard').hidden = true;
+  $('startBtn').onclick = start;
+  $('stopBtn').onclick = stop;
+  $('hearBtn').onclick = () => speak(toks.join(' '));
+  renderHeader();
+  if (!curStory()) {
+    $('mainCard').hidden = true;
+    $('title').textContent = 'All stories done! 🌟';
+    return;
+  }
+  if (S.lastDay === TODAY) {
+    $('mainCard').hidden = false;
+    $('btns').hidden = true;
+    $('text').innerHTML = '<p>Today\'s story is finished. Come back tomorrow for the next one! 🌟</p>';
+    $('status').textContent = '';
+    return;
+  }
+  const pa = S.passed[S.done] || [];
+  const first = curStory().parts.findIndex((_, i) => !pa[i]);
+  if (first < 0) { showQuestions(); $('text').innerHTML = '<p>All parts read. Answer the questions.</p>'; return; }
+  showPart(first);
+}
+$('finishBtn').onclick = () => {
+  S.done++; S.lastDay = TODAY; S.finished = (S.finished || 0) + 1; save();
+  location.reload();
+};
+init();
+</script>
+</body>
+</html>

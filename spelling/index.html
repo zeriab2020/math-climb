@@ -139,7 +139,7 @@
     <p class="muted" id="heroMsg">New words every day. Let's go!</p>
     <div class="steps">
       <button class="step hidden" id="goStudy"><div class="ic s1">👂</div><div><div class="t">1. Listen</div><div class="d">Hear all the words</div></div><div class="ck" id="ck1"></div></button>
-      <button class="step main" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">Flashcards</div><div class="d">Listen, look, say, then spell it 3 times</div></div><div class="ck" id="ck2"></div></button>
+      <button class="step main" id="goPractice"><div class="ic s2">🃏</div><div><div class="t">Flashcards</div><div class="d">Say it, write it 3 times, then hear it spelled</div></div><div class="ck" id="ck2"></div></button>
       <button class="step main hidden" id="goTest"><div class="ic s3">📝</div><div><div class="t">3. Big Spelling Test</div><div class="d" id="testDesc">Words you haven't gotten right yet. No hints!</div></div><div class="ck" id="ck3"></div></button>
     </div>
   </div>
@@ -161,7 +161,7 @@
       </div>
       <button class="btn big" id="goTracker" type="button" style="margin-top:14px">📋 Word tracker</button>
       <div class="history" id="history" style="margin-top:14px"></div>
-      <p class="muted" style="font-size:13px;margin-top:10px">Progress is saved on this device. Words come from lessons 56–60. The Big Test has all the words and remembers where she stopped. Words she has spelled correctly (in flashcards on the first try, or in the test) are skipped from then on.</p>
+      <p class="muted" style="font-size:13px;margin-top:10px">Progress is saved on this device. Words come from the spelling packet, Lessons 1–115, in order: 20 words a day. For each word she says it, writes it 3 times, then hears it spelled. Words she misses come back first the next day.</p>
     </details>
   </div>
 </section>
@@ -229,7 +229,7 @@
       <button class="btn ghost sm" id="fSay" type="button">🔊 Hear it</button>
       <button class="btn ghost sm" id="fSent" type="button">💬 Sentence</button>
     </div>
-    <button class="btn honey big" id="fHide" type="button">🙈 I said it and wrote it. Hide it!</button>
+    <button class="btn honey big" id="fHide" type="button">🙈 I said it. Hide it, and I'll write it!</button>
     <form id="fForm" autocomplete="off" class="hidden">
       <p class="muted center" style="margin:0 0 8px">Spell the word 3 times. Then press Check.</p>
       <div class="five" id="fFive">
@@ -281,63 +281,31 @@
 </div>
 <script>
 const LISTS = [
-  { id:"56-60", title:"Lessons 56–60", on:true, words:[
-    ["aren't", "We aren't late for school."],
-    ["babyish", "My brother thinks that toy is babyish."],
-    ["boyish", "Dad has a boyish smile."],
-    ["breathe", "Take a deep breath and breathe out slowly."],
-    ["can't", "I can't find my other sock."],
-    ["carrier", "The mail carrier brought a letter."],
-    ["confined", "The puppy was confined to the kitchen."],
-    ["couldn't", "She couldn't reach the top shelf."],
-    ["didn't", "I didn't hear the bell."],
-    ["doesn't", "The cat doesn't like baths."],
-    ["drainage", "The garden needs good drainage."],
-    ["flier", "We put a flier on the board."],
-    ["hard", "The math test was hard."],
-    ["haven't", "We haven't eaten lunch yet."],
-    ["heavy", "The box is too heavy to lift."],
-    ["he'll", "He'll be home soon."],
-    ["intended", "She intended to finish her book."],
-    ["isn't", "It isn't time to go yet."],
-    ["I've", "I've read this story before."],
-    ["joyful", "The party was a joyful day."],
-    ["latest", "This is the latest news."],
-    ["let's", "Let's play a game."],
-    ["light", "Turn on the light, please."],
-    ["load", "Help me load the dishwasher."],
-    ["make", "Let's make a card for Grandma."],
-    ["misprinted", "The page was misprinted."],
-    ["painter", "The painter used bright colors."],
-    ["prewrap", "We prewrap the gifts before the party."],
-    ["raging", "The raging storm shook the windows."],
-    ["refinement", "The plan needs some refinement."],
-    ["removed", "She removed her muddy boots."],
-    ["removing", "He is removing the old paint."],
-    ["rewrap", "I had to rewrap the present."],
-    ["she'll", "She'll bring the cookies."],
-    ["she's", "She's my best friend."],
-    ["shipment", "A shipment of books arrived."],
-    ["speediest", "The speediest runner won the race."],
-    ["strained", "He strained to lift the bag."],
-    ["sure", "Are you sure it is your turn?"],
-    ["they'll", "They'll come to visit on Sunday."],
-    ["they're", "They're going to the park."],
-    ["touched", "She touched the soft blanket."],
-    ["trial", "We will try it on a trial day."],
-    ["uncivilly", "He spoke uncivilly and had to say sorry."],
-    ["unsnapped", "She unsnapped her coat."],
-    ["unvaried", "Eating the same lunch every day is unvaried."],
-    ["we're", "We're ready to start."],
-    ["weren't", "They weren't home yet."],
-    ["we've", "We've finished our homework."],
-    ["what's", "What's your favorite color?"],
-    ["wouldn't", "The door wouldn't open."],
-    ["wrapping", "We are wrapping presents."],
-    ["you've", "You've done a great job!"]
-  ]}
+  { id:"1-5", title:"Lessons 1\u20135", on:true, words:["build", "building", "care", "cheap", "cheapest", "child", "childless", "cloud", "cloudless", "equal", "glory", "happy", "light", "lightest", "lighting", "listen", "listening", "lock", "misquote", "people", "quote", "rebuild", "repack", "research", "resource", "review", "right", "search", "sign", "sleep", "sleepless", "sort", "source", "spell", "spelling", "straight", "straightest", "stretch", "stretching", "study", "unequal", "uneven", "unhappy", "view", "wander", "wandering", "write"].map(w=>[w,""]) },
+  { id:"6-10", title:"Lessons 6\u201310", on:true, words:["answer", "author", "boldness", "break", "careless", "caught", "charge", "charging", "choice", "choking", "clouded", "curable", "darkness", "farmer", "fight", "finest", "grudge", "helped", "helplessness", "hopeless", "largest", "likable", "likeness", "listened", "longer", "lovable", "might", "mistake", "nicer", "picture", "please", "port", "portable", "present", "preserving", "preview", "prewash", "question", "quiet", "quieter", "quietest", "quietness", "quoting", "rebuilding", "remarkable", "repainted", "ripeness", "ripest", "school", "searching", "serve", "shining", "sleeping", "sleeplessness", "soreness", "sorted", "staging", "story", "stretchable", "stretched", "style", "styled", "thought", "thoughtlessness", "timeless", "together", "unbreakable", "unending", "unwashable", "usable", "useless", "voice", "washable", "world", "writing", "wrong"].map(w=>[w,""]) },
+  { id:"11-15", title:"Lessons 11\u201315", on:true, words:["authoring", "bench", "biggest", "blissful", "busy", "chalk", "coldly", "darken", "define", "defined", "delight", "delightful", "depart", "departed", "different", "dragging", "final", "fitness", "flopping", "formal", "freshen", "helpful", "helpfully", "here", "hopelessly", "hopelessness", "hoping", "lighten", "lightly", "madly", "madness", "misshaped", "noise", "notable", "note", "package", "passage", "person", "pinch", "prove", "pure", "purest", "quietly", "quotable", "refined", "rental", "replaced", "resourceful", "runner", "running", "saddest", "sadly", "sailboat", "serving", "several", "sketch", "speak", "starred", "stopped", "straighter", "swimming", "thoughtful", "thoughtlessly", "through", "twice", "unequally", "unlikely", "unproven", "verbal", "watering", "widely", "widest", "worthless", "wreck", "wreckage"].map(w=>[w,""]) },
+  { id:"16-20", title:"Lessons 16\u201320", on:true, words:["brownish", "carelessly", "carry", "childish", "choppy", "cloudy", "dressy", "dripped", "fancy", "farming", "finely", "foolish", "frosty", "furry", "global", "golden", "grabbed", "gummy", "hole", "jumpy", "length", "misspell", "misspelling", "noisy", "normal", "personal", "planning", "presented", "preserved", "puppy", "rainy", "reformed", "refreshed", "reserve", "rosy", "sadness", "selfish", "selfishly", "selfishness", "shiny", "shopper", "skate", "sleepy", "speaker", "spinning", "starring", "stony", "storable", "straighten", "strength", "strengthen", "sturdy", "sunny", "swimmer", "thoughtfulness", "tribal", "unneeded", "usage", "valuable", "value", "warmest", "whole", "wiry", "wrapper"].map(w=>[w,""]) },
+  { id:"21-25", title:"Lessons 21\u201325", on:true, words:["bared", "baring", "biggest", "cared", "carefully", "childishly", "coat", "copied", "copying", "deserved", "designer", "dined", "diner", "dining", "equally", "faultless", "fired", "float", "fudge", "funny", "goat", "graceful", "hopeful", "lately", "lengthy", "mighty", "misjudge", "nice", "pitiful", "playful", "pleasing", "proven", "proving", "purely", "really", "related", "rented", "renter", "renting", "researcher", "restlessness", "safely", "sail", "served", "server", "shopping", "skating", "spotless", "stately", "stepping", "stylish", "teacher", "throat", "trace", "unplanned", "vary", "winner", "wonderfully", "worldly"].map(w=>[w,""]) },
+  { id:"26-30", title:"Lessons 26\u201330", on:true, words:["arms", "boats", "box", "brushes", "bushes", "careful", "carried", "catches", "classes", "coats", "conform", "confront", "consign", "crashes", "crier", "dealer", "delighted", "denied", "design", "disease", "dishes", "dresses", "dried", "dropping", "drying", "easy", "fanciest", "fanciful", "farms", "fighter", "finally", "formally", "formless", "forms", "fox", "friendliness", "friends", "glasses", "goats", "gracefully", "happiness", "harmlessly", "hopefully", "hurried", "inform", "informal", "inland", "intake", "lights", "likeliest", "lunches", "matches", "messes", "mistaken", "motors", "nicely", "nights", "pinches", "plants", "player", "points", "predated", "presses", "previewed", "questions", "reporter", "restful", "restfully", "restless", "restlessly", "rooms", "sadden", "schools", "scratch", "shops", "speeches", "stars", "stayed", "stretches", "studied", "studying", "sturdier", "sturdiness", "tails", "tax", "trips", "trying", "unpreserved", "useful", "uselessly", "very", "washes", "wishes", "worried"].map(w=>[w,""]) },
+  { id:"31-35", title:"Lessons 31\u201335", on:true, words:["benches", "boxes", "boxing", "changing", "children", "civilly", "claim", "claims", "confine", "conforming", "constrict", "crying", "defining", "degrade", "denial", "depressing", "deserve", "fail", "foxes", "girlishness", "happiest", "happily", "hotly", "informer", "inhuman", "inside", "leave", "likeliness", "lone", "lucky", "maddest", "main", "motoring", "move", "nail", "neat", "neatly", "normally", "patches", "pitied", "planned", "planner", "preplanned", "reaches", "reinstate", "resign", "sick", "signs", "snail", "sprayed", "stitches", "taxes", "trail", "trapper", "tried", "turn", "unclaimed", "undrinkable", "unlikeliness", "varied", "whose", "worrying", "worthy"].map(w=>[w,""]) },
+  { id:"36-40", title:"Lessons 36\u201340", on:true, words:["blow", "breakable", "carrying", "conserve", "depressed", "easily", "flow", "foolishly", "forcefully", "grow", "incurable", "invaluable", "know", "loan", "lonely", "low", "misplaced", "nails", "pointless", "rail", "refine", "remain", "remaining", "reserved", "show", "sturdiest", "throw", "tricky", "unclear", "uninformed", "voltage", "weather"].map(w=>[w,""]) },
+  { id:"41-45", title:"Lessons 41\u201345", on:true, words:["clapping", "confining", "confirmed", "confusing", "contest", "context", "contract", "dosage", "fatally", "flatten", "flattest", "fluid", "flying", "hoped", "inflaming", "instated", "instilled", "leader", "leakage", "loneliness", "moving", "played", "races", "reacting", "removal", "retract", "ruin", "slammed", "snugness", "spray", "stylishly", "text", "tract", "undefeated", "unlucky", "unreadable", "whether"].map(w=>[w,""]) },
+  { id:"46-50", title:"Lessons 46\u201350", on:true, words:["bloomed", "boyishness", "cause", "cloudiness", "confinement", "consent", "darkness", "department", "earliest", "early", "flowers", "informed", "lengthening", "madden", "movement", "our", "pause", "payment", "personally", "placement", "plain", "playfully", "poison", "relate", "ruined", "scratches", "spotted", "statement", "strange", "strangely", "stranger", "strangest", "toughest", "trailer", "watches", "winners", "wonderful", "yellow"].map(w=>[w,""]) },
+  { id:"51-55", title:"Lessons 51\u201355", on:true, words:["barred", "basement", "choicest", "cloudiest", "consignment", "contracted", "detract", "drain", "earlier", "forceful", "gain", "hasn't", "he's", "investment", "investments", "it's", "luckily", "mothering", "questionable", "rain", "refreshment", "resigned", "safest", "sale", "shouldn't", "signal", "sources", "sprain", "stain", "stained", "strangeness", "taken", "unconfirmed", "unmistakable", "wasn't", "you'll"].map(w=>[w,""]) },
+  { id:"56-60", title:"Lessons 56\u201360", on:true, words:["aren't", "babyish", "boyish", "breathe", "can't", "carrier", "confined", "couldn't", "didn't", "doesn't", "drainage", "flier", "hard", "haven't", "heavy", "he'll", "intended", "isn't", "I've", "joyful", "latest", "let's", "light", "load", "make", "misprinted", "painter", "prewrap", "raging", "refinement", "removed", "removing", "rewrap", "she'll", "she's", "shipment", "speediest", "strained", "sure", "they'll", "they're", "touched", "trial", "uncivilly", "unsnapped", "unvaried", "we're", "weren't", "we've", "what's", "wouldn't", "wrapping", "you've"].map(w=>[w,""]) },
+  { id:"61-65", title:"Lessons 61\u201365", on:true, words:["busiest", "business", "busyness", "cried", "defacing", "denying", "exchange", "export", "express", "friendliest", "greatest", "helplessly", "I'll", "it's", "let's", "loneliest", "packaging", "remark", "reserving", "rightfully", "saddening", "sadder", "scratched", "she's", "soundly", "strengthening", "their", "unequally", "unrefined", "unrelated", "unsturdy", "we'll", "worrier", "you're"].map(w=>[w,""]) },
+  { id:"66-70", title:"Lessons 66\u201370", on:true, words:["brown", "count", "exclaim", "explained", "exported", "ground", "heaviest", "hottest", "income", "loudly", "mainly", "mover", "noisiness", "proud", "prowl", "quest", "quick", "quiz", "recently", "regained", "rising", "round", "soundness", "sounds", "south", "town", "undeserving", "verbally"].map(w=>[w,""]) },
+  { id:"71-75", title:"Lessons 71\u201375", on:true, words:["athlete", "beauty", "before", "conformed", "confronted", "counting", "danger", "defeated", "else", "everyone", "finished", "former", "it's", "let's", "nudging", "one", "peace", "racing", "reformer", "reinform", "reinformed", "replacement", "request", "sudden", "that's", "wondered"].map(w=>[w,""]) },
+  { id:"76-80", title:"Lessons 76\u201380", on:true, words:["beautiful", "brief", "chief", "contacted", "exchanging", "first", "govern", "grief", "gripping", "house", "largely", "niece", "nightly", "peaceful", "peacefully", "reason", "requesting", "restricted", "roughest", "slightly", "suddenly", "thief", "type", "unquotable", "unrecoverable"].map(w=>[w,""]) },
+  { id:"81-85", title:"Lessons 81\u201385", on:true, words:["active", "babies", "beautifully", "boys", "briefest", "briefly", "carries", "chiefly", "copies", "cries", "especially", "exciting", "explain", "flies", "government", "joys", "passive", "plays", "proclaim", "profile", "profoundly", "prolong", "prolonged", "relative", "second", "sprays", "stays", "stories", "studies", "surprise", "threw", "toys", "trapped", "tries", "uncovered", "untyped", "worries"].map(w=>[w,""]) },
+  { id:"86-90", title:"Lessons 86\u201390", on:true, words:["action", "actively", "blackness", "cities", "expressive", "glories", "hotter", "inactive", "nastier", "nastiest", "nastily", "proverb", "react", "reaction", "reasonable", "reasons", "repression", "station", "sturdily", "they'd", "thoughts", "watching", "rich", "slipping", "solve", "stepped", "they've", "thoughtfully", "thoughtless", "tribe", "various", "what's"].map(w=>[w,""]) },
+  { id:"91-95", title:"Lessons 91\u201395", on:true, words:["breath", "conquest", "dangerous", "depression", "doubt", "doubtless", "expression", "fair", "famous", "fashion", "fitting", "globe", "guide", "joyous", "name", "neatness", "power", "powerful", "price", "relation", "replace"].map(w=>[w,""]) },
+  { id:"96-100", title:"Lessons 96\u2013100", on:true, words:["athletes", "carriage", "changes", "contraction", "derailed", "doubtfully", "dripping", "dropped", "exercised", "fashionable", "fright", "glorious", "hardened", "intensive", "joyfully", "loose", "morning", "namely", "nineteen", "notion", "poisoning", "poisonous", "probing", "profound", "provision", "quickest", "resolve", "restore", "rightful", "roominess", "scribe", "short", "skidded", "store", "tension", "throughout", "tough", "tripped", "unfairly", "worthiness"].map(w=>[w,""]) },
+  { id:"101-105", title:"Lessons 101\u2013105", on:true, words:["agree", "crease", "creative", "driving", "furious", "hurries", "interested", "nervous", "photograph", "plans", "proclaimed", "proportion", "ration", "relatively", "script", "settle", "shrink", "snapping", "spirit", "strict", "studious", "tense", "thirst", "tone", "treat"].map(w=>[w,""]) },
+  { id:"106-110", title:"Lessons 106\u2013110", on:true, words:["anybody", "buzzes", "concept", "conjecture", "deceptive", "deforming", "dejected", "detect", "detecting", "detective", "duty", "edgy", "except", "expressed", "feature", "flawed", "fury", "healthy", "injection", "instead", "lower", "misconception", "passes", "playing", "poisoned", "pressure", "progress", "progressed", "progression", "progressive", "project", "protect", "protection", "proudly", "rather", "reception", "receptive", "regress", "regressing", "reject", "rejecting", "rejection", "repressive", "rich", "riches", "runny", "scripts", "seize", "seizure", "snapped", "speedy", "texture", "thirsty", "treatment", "unexcepted"].map(w=>[w,""]) },
+  { id:"111-115", title:"Lessons 111\u2013115", on:true, words:["berries", "contain", "deception", "detain", "detection", "development", "duties", "exception", "exercise", "featuring", "helpless", "injected", "logic", "maintain", "major", "passion", "physical", "pleasure", "poisons", "preserve", "projecting", "projection", "protective", "retain", "refreshing", "science", "scripture", "shaping", "sport", "trucks", "union", "where"].map(w=>[w,""]) }
 ];
-const LIST_ID="56-60-all";
+const LIST_ID="packet-1-115";
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -351,7 +319,7 @@ const DAILY = 20;
 /* all unique words */
 const ALL = []; const BY = {};
 LISTS.forEach(l=>l.words.forEach(([w,s])=>{ if(!BY[w]){ BY[w]={w,s}; ALL.push(BY[w]); } }));
-const BASE_ORDER = shuffle(ALL.map(x=>x.w), seeded(5660));
+const BASE_ORDER = ALL.map(x=>x.w);   // packet order: Lesson 1 forward
 
 /* dates */
 function dayKey(d=new Date()){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -359,7 +327,7 @@ const TODAY = dayKey();
 function dayNum(k){ const [y,m,d]=k.split('-').map(Number); return Math.round(Date.UTC(y,m-1,d)/864e5); }
 
 /* ---------- saved progress ---------- */
-const KEY='sb2_state';
+const KEY='sb3_state';
 let state = {days:{}, words:{}};
 let canSave = true;
 try{ const raw=localStorage.getItem(KEY); if(raw) state=JSON.parse(raw); }catch(e){ canSave=false; }
@@ -371,29 +339,19 @@ function ws(w){ return state.words[w] ||= {tested:0, right:0, gold:false, needs:
 /* ---------- pick today's words ---------- */
 function pickToday(){
   if(state.days[TODAY] && state.days[TODAY].words && state.days[TODAY].words.every(w=>BY[w])) return state.days[TODAY];
-  const n = dayNum(TODAY);
-  let pick = [];
-  if(canSave){
-    const recent = new Set(); // yesterday's words, to avoid exact repeats
-    Object.keys(state.days).sort().slice(-1).forEach(k=>state.days[k].words.forEach(w=>recent.add(w)));
-    const need = BASE_ORDER.filter(w=>ws(w).needs);
-    if(need.length){ shuffle(need, seeded(n)); state.days[TODAY]={words:need, tricky:true, studied:false, practiced:false, tested:false, missed:[]}; save(); return state.days[TODAY]; }
-    const fresh = BASE_ORDER.filter(w=>!ws(w).tested && !pick.includes(w));
-    pick.push(...fresh.slice(0, DAILY-pick.length));
-    if(pick.length<DAILY){
-      const rest = BASE_ORDER.filter(w=>!pick.includes(w))
-        .sort((a,b)=> (ws(a).gold-ws(b).gold) || (recent.has(a)-recent.has(b)) || (ws(a).last-ws(b).last));
-      pick.push(...rest.slice(0, DAILY-pick.length));
-    }
-  } else {
-    // no storage: rotate through the list by date
-    const start = (n*DAILY) % BASE_ORDER.length;
-    for(let i=0;i<DAILY;i++) pick.push(BASE_ORDER[(start+i)%BASE_ORDER.length]);
-  }
-  shuffle(pick, seeded(n));
-  state.days[TODAY] = {words:pick, studied:false, practiced:false, tested:false, missed:[]};
+  // the next 20 words in packet order that she has not spelled right yet (missed words come back first)
+  let pick = BASE_ORDER.filter(w=>!(state.words[w]||{}).gold).slice(0, DAILY);
+  if(!pick.length) pick = BASE_ORDER.slice(0, DAILY);
+  state.days[TODAY] = {words:pick, done:[], studied:false, practiced:false, tested:false, missed:[]};
   save();
   return state.days[TODAY];
+}
+function todayDone(){
+  show('results');
+  $('rIcon').textContent='🏆'; $('rStars').textContent='⭐⭐⭐⭐⭐';
+  $('rMsg').textContent="You did all of today's words! Come back tomorrow for 20 new words."; confetti();
+  speak(["You did all of today's words! Come back tomorrow for twenty new words."]);
+  $('rMissWrap').classList.add('hidden'); $('fixBtn').classList.add('hidden');
 }
 const today = pickToday();
 const todayItems = () => today.words.map(w=>BY[w]);
@@ -429,6 +387,7 @@ function speak(parts, slow, onDone){
   synth.cancel();
   const rate = (slow || $('slow').checked) ? 0.62 : 0.88;
   document.querySelectorAll('.speaker').forEach(b=>b.classList.add('talking'));
+  parts=parts.filter(Boolean); if(!parts.length){ onDone && onDone(); return; }
   parts.forEach((t,i)=>{
     const u=new SpeechSynthesisUtterance(t);
     if(voice) u.voice=voice; u.lang=voice?voice.lang:'en-US'; u.rate=rate; u.pitch=1.05;
@@ -511,11 +470,11 @@ function renderHome(){
   $('ck2').textContent = ONLY_PART ? (pd[ONLY_PART]?'✅':'') : pd[1]&&pd[2] ? '✅' : pd[1] ? '🌓' : '';
   $('ck3').textContent = today.tested?'✅':'';
   const fp = state.flash && state.flash.part && (!ONLY_PART || state.flash.part===ONLY_PART) && state.flash.queue && state.flash.queue.length;
-  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Keep going from where you stopped!` : `Listen, look, say, then spell it 3 times`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
+  $('goPractice').querySelector('.d').textContent = ONLY_PART ? (fp ? `Keep going from where you stopped!` : `Say it, write it 3 times, then hear it spelled`) : fp ? `Part ${state.flash.part||1}: keep going from where you stopped!`
     : !pd[1] ? "Part 1: half of the words. Part 2 later!" : !pd[2] ? "Part 2: the other half of the words" : "Both parts done! Tap to start again";
   const tp = state.test && state.test.idx>0 && state.test.idx<state.test.order.length;
   $('testDesc').textContent = tp ? "Keep going from where you stopped!" : "Words you haven't gotten right yet. No hints!";
-  $('heroMsg').textContent = today.practiced ? "Great flashcards! Come back tomorrow to keep going." : "Each card reads the word to you. Let's go!";
+  $('heroMsg').textContent = today.practiced ? "Great job! You did today's 20 words. Come back tomorrow for new words." : `Today: ${today.words.length} words from ${[...new Set(today.words.map(w=>LIST_OF[w]))].join(" and ")}. Let's go!`;
   $('hive').innerHTML = BASE_ORDER.map(w=>{ const s=state.words[w]; return `<div class="cell ${s&&s.gold?'gold':s&&s.tested?'learn':''}"></div>`; }).join('');
   const days=Object.keys(state.days).sort().reverse().filter(k=>state.days[k].tested).slice(0,7);
   $('history').innerHTML = days.length ? '<b>Recent tests</b>' + days.map(k=>{ const d=state.days[k];
@@ -575,8 +534,8 @@ function goFlash(){
   if(ONLY_PART && state.flash && state.flash.part!==ONLY_PART){ delete state.flash; save(); }
   const st=state.flash;
   if(st && !st.part){ delete state.flash; save(); }
-  if(state.flash && st.queue && st.queue.every(w=>BY[w])){ st.queue=st.queue.filter(w=>!known(w)); if(st.queue.length) resumeFlash(st); else { partsDone()[st.part]=true; delete state.flash; save(); goFlash(); } }
-  else if(ONLY_PART){ fPart=ONLY_PART; const left=leftIn(fPart); if(!left.length){ allLearned(); return; } startFlash(deckOf(left), 'daily', true); }
+  if(state.flash && st.queue && st.queue.every(w=>BY[w]) && st.day===TODAY){ st.queue=st.queue.filter(w=>!(today.done||[]).includes(w)); if(st.queue.length) resumeFlash(st); else { partsDone()[st.part]=true; delete state.flash; save(); goFlash(); } }
+  else if(ONLY_PART){ fPart=ONLY_PART; const done=today.done||[], left=today.words.filter(w=>!done.includes(w)); if(!left.length){ todayDone(); return; } startFlash(left.map(w=>BY[w]), 'daily', true); }
   else { fPart=nextPart(); if(!fPart){ allLearned(); return; } startFlash(deckOf(leftIn(fPart)), 'daily', true); }
 }
 $('goPractice').onclick=goFlash;
@@ -598,7 +557,7 @@ function saveFlash(){
   if(fKind!=='daily') return;
   const queue=(fStage==='checked' ? [] : [fCur]).concat(fq).filter(Boolean);
   if(!queue.length){ delete state.flash; save(); return; }
-  state.flash={part:fPart, queue:queue.map(x=>x.w), total:fTotal, done:fDone, stars:fStarsN, wrong:fWrong.map(x=>x.w)}; save();
+  state.flash={day:TODAY, part:fPart, queue:queue.map(x=>x.w), total:fTotal, done:fDone, stars:fStarsN, wrong:fWrong.map(x=>x.w)}; save();
 }
 function fShow(){
   fCur=fq.shift(); fStage='show'; fMissedNow=false;
@@ -607,10 +566,11 @@ function fShow(){
   $('fCard').classList.remove('hidden-word');
   $('fHide').classList.remove('hidden'); $('fForm').classList.add('hidden'); $('fNext').classList.add('hidden');
   $('fFeedback').innerHTML='';
-  $('fStatus').innerHTML='👀 Look at the word. Say it out loud and write it down.'; $('fStatus').className='listen go';
+  $('fStatus').innerHTML='👀 Look at the word and say it out loud.'; $('fStatus').className='listen go';
+  $('fSent').classList.toggle('hidden', !fCur.s);
   const parts=[`Your word is: ${fCur.w}.`];
-  if($('autoSentence').checked) parts.push(fCur.s);
-  parts.push(`Say it, and write it down: ${fCur.w}.`, spellOut(fCur.w));
+  if($('autoSentence').checked && fCur.s) parts.push(fCur.s);
+  parts.push(`Say it: ${fCur.w}.`);
   speak(parts, false);
   $('fHide').focus();
 }
@@ -637,7 +597,9 @@ $('fForm').onsubmit=e=>{
     if(!fWrong.includes(fCur)){ const st=ws(fCur.w); if(!st.gold){ st.doneAt=TODAY; st.how='Flashcards'; } st.gold=true; st.needs=false; }
     $('fFront').className='fc-face fc-front right'; $('fStatus').innerHTML='';
     const c=cheers[Math.floor(Math.random()*cheers.length)];
-    $('fFeedback').innerHTML=`<div class="fb good">✅ ${c}</div>`; speak([c]);
+    today.done=[...new Set([...(today.done||[]), fCur.w])];
+    $('fFeedback').innerHTML=`<div class="fb good">✅ ${c}</div><p class="muted">Listen: ${esc(fCur.w)} is spelled</p>${tilesHTML(fCur.w, fCur.w)}`;
+    speak([c, fCur.w, spellOut(fCur.w), fCur.w], true);
   } else {
     buzz();
     if(!fWrong.includes(fCur)) fWrong.push(fCur);
@@ -664,7 +626,7 @@ function fFinish(){
   show('results');
   $('rIcon').textContent = fWrong.length ? '🃏' : '🏆';
   $('rStars').textContent='⭐⭐⭐⭐⭐';
-  const partMsg = fKind!=='daily' ? '' : ONLY_PART ? ` You did all the words!` : fPart===1 ? " Part 1 is done! Do Part 2 later." : " Part 2 is done! You practiced all the words!";
+  const partMsg = fKind!=='daily' ? '' : ONLY_PART ? ` You did today's words! Come back tomorrow for new words.` : fPart===1 ? " Part 1 is done! Do Part 2 later." : " Part 2 is done! You practiced all the words!";
   const msg = (fKind==='fix' ? "You fixed all your mistakes! Great job!" : fWrong.length ? "All cards done! You spelled every word right in the end." : "Perfect! Every card right the first time!") + partMsg;
   $('rMsg').textContent=msg; confetti();
   const list = fKind==='fix' ? fixAll : fWrong;

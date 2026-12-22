@@ -826,12 +826,12 @@ function lessonStats(){const st={};LES.forEach(n=>st[n]={n,q:0,ok:0,recent:[]});
   s.tag=s.acc==null?"new":s.q>=3&&s.acc>=.8?"strong":s.acc<.6?"weak":"mid"});return st}
 
 /* ---------- making an exam ---------- */
-function pickLessons(){const st=lessonStats(),newest=LES.slice(-5),w={};
+function pickLessons(total=EX_N){const st=lessonStats(),newest=LES.slice(-5),w={};
  LES.forEach(n=>{const s=st[n];w[n]=(s.acc==null?1.6:1+2.2*(1-s.acc))*(newest.includes(n)?1.4:1)});
- const out=[],cnt={},cap=LES.length>=EX_N?1:2;
+ const out=[],cnt={},cap=LES.length>=total?1:2;
  // every exam gets at least 3 questions from the newest lessons
  shuf(newest).slice(0,3).forEach(n=>{out.push(n);cnt[n]=1});
- let guard=0;while(out.length<EX_N&&guard++<5000){const tot=LES.reduce((a,n)=>a+((cnt[n]||0)<cap?w[n]:0),0);let r=Math.random()*tot,ch=LES[0];
+ let guard=0;while(out.length<total&&guard++<5000){const tot=LES.reduce((a,n)=>a+((cnt[n]||0)<cap?w[n]:0),0);let r=Math.random()*tot,ch=LES[0];
   for(const n of LES){if((cnt[n]||0)>=cap)continue;r-=w[n];if(r<=0){ch=n;break}}
   if((cnt[ch]||0)>=cap)continue;out.push(ch);cnt[ch]=(cnt[ch]||0)+1}
  return shuf(out)}
@@ -841,8 +841,15 @@ function newExam(){const seen=new Set();const items=pickLessons().map(les=>{cons
 
 /* ---------- grading ---------- */
 function grade(p){return p>=90?"A":p>=80?"B":p>=70?"C":p>=60?"D":"F"}
+function addExtra(e){const seen=new Set(e.items.map(x=>x.q.text));const more=pickLessons(15).map(les=>{const g=pick(BOOK.gens[les]),L=lv(les);return {les,g,L,q:makeQ(g,L,seen),resp:"",extra:true}});
+ const pct=Math.round(100*e.items.filter(x=>x.ok).length/e.items.length);
+ e.extra=true;e.bonusPct=pct;e.items.push(...more);e.deadline=Math.max(e.deadline,Date.now())+20*60000;e.i=e.items.length-15;save();
+ view={p:"exam"};render();
+ modal(`<h3>Good try! 💪</h3><p>Your score on the first part is <b>${pct}%</b>. Since it is below 85%, I added <b>15 extra questions</b> to today's exam, and you have 20 more minutes.</p><div class="row"><button class="nav main" id="mOk">Keep going ➜</button></div>`);
+ $("mOk").onclick=()=>$("modal").innerHTML="";}
 function finishExam(auto){const e=ST.cur;if(!e||e.done)return;stopTimer();
  e.items.forEach(it=>{const r=exCheck(it.q,it.resp);it.ok=r.result==="right"});
+ if(!e.extra&&Math.round(100*e.items.filter(x=>x.ok).length/e.items.length)<85){addExtra(e);return}
  e.done=true;e.end=Math.min(Date.now(),e.deadline);e.auto=!!auto;e.right=e.items.filter(x=>x.ok).length;e.pct=Math.round(100*e.right/e.items.length);
  // adjust each lesson's hidden difficulty
  const by={};e.items.forEach(it=>{(by[it.les]=by[it.les]||[]).push(it.ok)});
@@ -886,6 +893,7 @@ function resultsView(k){const e=ST.exams[k];if(!e)return homeView();const used=(
  const by={};e.items.forEach(it=>{(by[it.les]=by[it.les]||{n:0,ok:0});by[it.les].n++;if(it.ok)by[it.les].ok++});
  return `<header><button class="back" id="home">⌂ Home</button><h1>Exam results</h1><p class="muted">${niceDate(e.day)}</p></header>
  <div class="card hero done"><div class="gradeBig g${g}">${g}</div><p class="score">${e.right} out of ${e.items.length} right · ${e.pct}%</p><p>${msg}</p><p class="muted">⏱ Time used: ${mmss(used)}${e.auto?" (time ran out)":""}</p></div>
+ ${e.extra?`<div class="card"><p>📝 Your score on the first 25 questions was ${e.bonusPct}%, under 85%, so 15 extra questions were added.</p></div>`:""}
  <div class="card"><h3>This exam by lesson</h3><div class="chips">${Object.keys(by).map(Number).sort((a,b)=>a-b).map(n=>`<span class="chip ${by[n].ok===by[n].n?"good":"bad"}" title="${esc(BOOK.lessons[n])}">L${n} ${by[n].ok}/${by[n].n}</span>`).join("")}</div></div>
  ${miss.length?`<h2 class="sec">Fix your mistakes</h2><p class="muted">Follow the steps and try again. This does not change your grade, but it helps you learn.</p>`:""}
  ${e.items.map((it,i)=>{const q=it.q;q._g=it.g;return `<div class="card rv ${it.ok?"ok":"no"}" id="rv${i}"><p class="qh"><b>${i+1}.</b> <span class="tag">Lesson ${it.les}: ${esc(BOOK.lessons[it.les])}</span> ${it.ok?"✅":"❌"}</p><p class="qtext">${fmt(q.text)}</p>${q.svg||""}<p class="your">Your answer: <b>${String(it.resp).trim()?fmt(it.resp):"(no answer)"}</b></p>

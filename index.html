@@ -786,9 +786,15 @@ const M4={
  const r=R(2,L<=2?6:9),t=R(2,L<=2?6:9),k=R(0,2);
  if(k===0)return N(`A box holds ${r} pencils. How many boxes are needed for ${r*t} pencils?`,t,["The rate is pencils in one box. The total is given.","Divide the total by the rate to find how many boxes."]);
  if(k===1){const p=nm();return N(`${p} earns $${r} each hour. How many hours must ${p} work to earn $${r*t}?`,t,["The rate is dollars per hour, and the total is given.","Divide the total money by the money for one hour."],`${t} hours`)}
- return N(`A bike rider goes ${r*3} miles each hour. How many hours will it take to ride ${r*3*t} miles?`,t,["The rate is miles per hour, and the total distance is given.","Divide the total miles by the miles in one hour."],`${t} hours`)}}
+ return N(`A bike rider goes ${r*3} miles each hour. How many hours will it take to ride ${r*3*t} miles?`,t,["The rate is miles per hour, and the total distance is given.","Divide the total miles by the miles in one hour."],`${t} hours`)}},
+61:{name:"Long division",f(L){
+ const d=R(L<=1?3:11,L<=2?19:L<=4?49:99),q=R(2,L<=2?9:L<=4?19:29),r=R(1,d-1),a=q*d+r;
+ return REM("Divide: "+a+" ÷ "+d+". Write the answer with a remainder, like 7 R 2.",a,d,["Find how many times "+d+" fits into the first digits of "+a+", then write that digit on top.","Multiply "+d+" by that digit, subtract, and bring down the next digit.","Repeat until no digits are left. What remains is the remainder, and it must be smaller than "+d+"."])}},
+62:{name:"Long division word problems",f(L){
+ const d=R(12,L<=4?39:79),q=R(3,L<=4?19:39),r=R(0,d-1),a=q*d+r,p=nm(),t=pick(["stickers","marbles","pencils","cookies","stamps"]);
+ return REM(p+" has "+a+" "+t+". "+p+" packs them into bags of "+d+". How many full bags can be made, and how many "+t+" are left over? (Type it like 7 R 2.)",a,d,["Divide the total number of "+t+" by the number in each bag.","The quotient is the number of full bags. The remainder is what is left over.","Check: bags times "+d+", plus the leftover, should equal "+a+"."])}}
 };
-const GEN={};const BOOK={kid:"Rodina",title:"Saxon Math Intermediate 4",key:"daily-exam-rodina-v1",current:60,lessons:{},gens:{}};
+const GEN={};const BOOK={kid:"Rodina",title:"Saxon Math Intermediate 4",key:"daily-exam-rodina-v1",current:62,lessons:{},gens:{}};
 Object.keys(M4).forEach(k=>{GEN["m4_"+k]=M4[k];BOOK.lessons[k]=M4[k].name;BOOK.gens[k]=["m4_"+k]});
 
 /* ===== Daily Math Exam: 25 questions, 45 minutes, graded, with step-by-step help on misses ===== */
